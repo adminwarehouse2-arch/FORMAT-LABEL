@@ -50,6 +50,7 @@
       cursor:grab;
       border:1px solid transparent;
       border-radius:3px;
+      overflow:visible;
     }
     .lbl-item:hover {
       border:1px dashed #16a34a;
@@ -246,7 +247,7 @@
       </div>
       <div class="row2">
         <div class="field"><label>Lebar W (mm)</label><input type="number" step="0.5" id="edW" /></div>
-        <div class="field"><label>Tinggi H (mm, opsional)</label><input type="number" step="0.5" id="edH" /></div>
+        <div class="field"><label>Tinggi H (mm, kosongkan = auto)</label><input type="number" step="0.5" id="edH" /></div>
       </div>
       <div id="textEditGroup">
         <div class="row2">
@@ -278,17 +279,17 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxB9cPrXdA2SpxIM85kSfLehHsSRva0iMf6PQh5aHPVbAnzUvx-yfPw_7RMepmmu0Qi/exec";
-    const LAYOUT_KEY = "postek_label_drag_layout_v3";
+    const LAYOUT_KEY = "postek_label_drag_layout_v5";
 
     const DEFAULT_ITEMS = {
       qrWeb:   { label: "QR Website", type: "qrWeb", x: 5.5, y: 5.5, w: 19, h: 19 },
-      brand:   { label: "Brand", type: "text", x: 28, y: 6.5, w: 66, h: 16, font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 32, text: "" },
-      name:    { label: "Nama Produk", type: "text", x: 5.5, y: 26.5, w: 89, h: 14, font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 14.2, text: "" },
+      brand:   { label: "Brand", type: "text", x: 28, y: 6.5, w: 66, h: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 32, text: "" },
+      name:    { label: "Nama Produk", type: "text", x: 5.5, y: 26.5, w: 89, h: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 14.2, text: "" },
       barcode: { label: "Barcode GTIN", type: "barcode", x: 5.5, y: 43, w: 89, h: 24 },
       qrPay:   { label: "QR Payload", type: "qrPay", x: 5.5, y: 71, w: 22.5, h: 22.5 },
-      meta:    { label: "Best Before & Lot", type: "meta", x: 31, y: 73, w: 63.5, h: 18, font: '"VT323", "Courier New", monospace', fontSize: 12.6, text: "" },
-      specs:   { label: "Spesifikasi (9-12)", type: "specs", x: 5.5, y: 96.5, w: 89, h: 24, font: '"VT323", "Courier New", monospace', fontSize: 12.8, text: "" },
-      footer:  { label: "Produced By & Allergen", type: "text", x: 5.5, y: 123, w: 72, h: 22, font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 9.8, text: "" },
+      meta:    { label: "Best Before & Lot", type: "meta", x: 31, y: 73, w: 63.5, h: "", font: '"VT323", "Courier New", monospace', fontSize: 12.6, text: "" },
+      specs:   { label: "Spesifikasi (9-12)", type: "specs", x: 5.5, y: 96.5, w: 89, h: "", font: '"VT323", "Courier New", monospace', fontSize: 12.8, text: "" },
+      footer:  { label: "Produced By & Allergen", type: "text", x: 5.5, y: 123, w: 72, h: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 9.8, text: "" },
       halal:   { label: "Logo Halal", type: "image", x: 79.5, y: 127.5, w: 15, h: 16.5, src: "./assets/halal-indonesia.png" },
       extra:   { label: "Gambar Tambahan", type: "image", x: 79.5, y: 110, w: 14, h: 14, src: "" }
     };
@@ -297,7 +298,7 @@
 
     let state = {
       products: [], filtered: [], format: {}, history: [], selectedHistoryIdx: 0,
-      selectedKey: "barcode",
+      selectedKey: "brand",
       items: loadLayout()
     };
 
@@ -315,9 +316,11 @@
         box.style.top = it.y + "mm";
       } else {
         it.w = Math.max(6, Math.round((origW + dxMm) * 2) / 2);
-        it.h = Math.max(6, Math.round((origH + dyMm) * 2) / 2);
         box.style.width = it.w + "mm";
-        box.style.height = it.h + "mm";
+        if (it.type === "qrWeb" || it.type === "qrPay" || it.type === "barcode" || it.type === "image") {
+          it.h = Math.max(6, Math.round((origH + dyMm) * 2) / 2);
+          box.style.height = it.h + "mm";
+        }
       }
     });
 
@@ -457,7 +460,8 @@
       it.x = parseFloat(document.getElementById("edX").value) || 0;
       it.y = parseFloat(document.getElementById("edY").value) || 0;
       it.w = Math.max(5, parseFloat(document.getElementById("edW").value) || it.w);
-      it.h = parseFloat(document.getElementById("edH").value) || it.h;
+      const rawH = document.getElementById("edH").value.trim();
+      it.h = rawH === "" ? "" : (parseFloat(rawH) || "");
       if (it.type === "text" || it.type === "meta" || it.type === "specs") {
         const fontVal = document.getElementById("edFont").value.trim();
         if (fontVal) it.font = fontVal;
@@ -561,8 +565,8 @@
 
       const metaDefault = `
         <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
-          <tr><td style="width:26mm;">Best Before</td><td style="width:3.5mm;">:</td><td>${esc(bbVal)}</td></tr>
-          <tr><td style="width:26mm;">Lot</td><td style="width:3.5mm;">:</td><td>${esc(lotVal)}</td></tr>
+          <tr><td style="width:24mm;">Best Before</td><td style="width:3mm;">:</td><td style="white-space:nowrap;">${esc(bbVal)}</td></tr>
+          <tr><td style="width:24mm;">Lot</td><td style="width:3mm;">:</td><td style="white-space:nowrap;">${esc(lotVal)}</td></tr>
         </table>`;
 
       const specsDefault = `
@@ -581,19 +585,20 @@
       function itemBox(key, innerHtml, extraStyle = "") {
         const o = it[key];
         const selClass = interactive && state.selectedKey === key ? "selected" : "";
+        const hStyle = (o.h !== "" && o.h !== undefined && o.h !== null) ? `height:${o.h}mm;` : "";
         return `
           <div class="lbl-item ${selClass}" data-key="${key}"
-               style="left:${o.x}mm;top:${o.y}mm;width:${o.w}mm;${o.h ? `height:${o.h}mm;` : ""}${extraStyle}">
+               style="left:${o.x}mm;top:${o.y}mm;width:${o.w}mm;${hStyle}${extraStyle}">
             ${innerHtml}
             ${interactive ? `<div class="resize-handle" data-resize="${key}"></div>` : ""}
           </div>`;
       }
 
-      const brandHtml = `<div style="font-family:${it.brand.font};font-size:${it.brand.fontSize}pt;font-weight:700;line-height:.95;">${esc(it.brand.text || d.brand_text || "Green Rebel")}</div>`;
-      const nameHtml  = `<div style="font-family:${it.name.font};font-size:${it.name.fontSize}pt;font-weight:600;line-height:1.12;">${esc(it.name.text || d.nama_barang)}</div>`;
-      const metaHtml  = `<div style="font-family:${it.meta.font};font-size:${it.meta.fontSize}pt;line-height:1.35;">${it.meta.text ? nl2br(it.meta.text) : metaDefault}</div>`;
-      const specsHtml = `<div style="font-family:${it.specs.font};font-size:${it.specs.fontSize}pt;line-height:1.36;">${it.specs.text ? nl2br(it.specs.text) : specsDefault}</div>`;
-      const footHtml  = `<div style="font-family:${it.footer.font};font-size:${it.footer.fontSize}pt;font-weight:600;line-height:1.18;">${it.footer.text ? nl2br(it.footer.text) : footDefault}</div>`;
+      const brandHtml = `<div style="font-family:${it.brand.font} !important;font-size:${it.brand.fontSize}pt !important;font-weight:700;line-height:.95;white-space:nowrap;">${esc(it.brand.text || d.brand_text || "Green Rebel")}</div>`;
+      const nameHtml  = `<div style="font-family:${it.name.font} !important;font-size:${it.name.fontSize}pt !important;font-weight:600;line-height:1.12;">${esc(it.name.text || d.nama_barang)}</div>`;
+      const metaHtml  = `<div style="font-family:${it.meta.font} !important;font-size:${it.meta.fontSize}pt !important;line-height:1.35;">${it.meta.text ? nl2br(it.meta.text) : metaDefault}</div>`;
+      const specsHtml = `<div style="font-family:${it.specs.font} !important;font-size:${it.specs.fontSize}pt !important;line-height:1.36;">${it.specs.text ? nl2br(it.specs.text) : specsDefault}</div>`;
+      const footHtml  = `<div style="font-family:${it.footer.font} !important;font-size:${it.footer.fontSize}pt !important;font-weight:600;line-height:1.18;">${it.footer.text ? nl2br(it.footer.text) : footDefault}</div>`;
       const halalSrc  = it.halal.src || d.halal_logo_url || "./assets/halal-indonesia.png";
       const extraHtml = it.extra.src ? `<img class="lbl-extra-img" src="${esc(it.extra.src)}" alt="Extra" />` : "";
 
@@ -638,11 +643,12 @@
           selectItem(key);
           const isResize = e.target.dataset && e.target.dataset.resize === key;
           const it = state.items[key];
+          const measuredH = box.getBoundingClientRect().height / pxPerMm;
           activeDrag = {
             mode: isResize ? "resize" : "move",
             key, box, pxPerMm,
             startX: e.clientX, startY: e.clientY,
-            origX: it.x, origY: it.y, origW: it.w, origH: it.h || 15
+            origX: it.x, origY: it.y, origW: it.w, origH: it.h || measuredH || 15
           };
           box.classList.add("dragging");
           e.preventDefault();
