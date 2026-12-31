@@ -4,12 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Postek Label Generator 100x150mm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=VT323&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root { --bg:#f4f5f7; --card:#fff; --line:#e2e6ec; --accent:#14532d; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:#000; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:#111; }
     header {
       background:#fff; border-bottom:1px solid var(--line); padding:10px 16px;
       display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
@@ -28,32 +31,91 @@
     .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .status { font-size:12px; color:#475569; margin-top:8px; min-height:18px; }
 
+    /* Label 100x150mm mengikuti foto fisik Postek (1..15) */
     .preview-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
     .label-sheet {
       width:100mm; height:150mm; background:#fff;
-      padding:3.5mm 4.5mm 3.5mm 4.5mm;
+      padding:6.5mm 6mm 5.5mm 6mm;
       border:1px dashed #64748b;
       display:flex; flex-direction:column; justify-content:space-between;
       box-shadow:0 8px 24px rgba(0,0,0,.08);
-      color:#000;
-      font-family: Arial, Helvetica, sans-serif;
+      color:#1b1b1b;
+      font-family: "VT323", "Courier New", monospace;
     }
-    .lbl-top { display:flex; align-items:center; gap:3.5mm; margin-top:0.5mm; }
-    .lbl-qr-web { width:24mm; height:24mm; flex:0 0 24mm; display:flex; align-items:center; justify-content:center; }
+    .lbl-top {
+      display:flex; align-items:center; gap:4.5mm;
+    }
+    .lbl-qr-web {
+      width:20mm; height:20mm; flex:0 0 20mm;
+      display:flex; align-items:center; justify-content:center;
+    }
     .lbl-qr-web img, .lbl-qr-web canvas { width:100% !important; height:100% !important; display:block; }
-    .lbl-brand { font-size:27pt; font-weight:900; line-height:1; letter-spacing:-0.4px; color:#000; }
-    .lbl-name { font-size:13.5pt; font-weight:700; line-height:1.18; margin-top:2.2mm; color:#000; word-break:break-word; }
-    .lbl-barcode { width:100%; text-align:center; margin:4.5mm 0 3.5mm 0; }
-    .lbl-barcode svg { width:84mm; max-width:100%; height:24mm; display:block; margin:0 auto; }
-    .lbl-mid { display:flex; align-items:center; gap:4mm; margin:2.5mm 0 4.5mm 0; }
-    .lbl-qr-pay { width:27mm; height:27mm; flex:0 0 27mm; display:flex; align-items:center; justify-content:center; }
+    .lbl-brand {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size:34pt; font-weight:700; line-height:0.95;
+      letter-spacing:-0.3px; color:#181818;
+    }
+    .lbl-name {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size:15.2pt; font-weight:600; line-height:1.12;
+      margin-top:2.5mm; color:#181818;
+      word-break:break-word;
+    }
+    .lbl-barcode {
+      width:100%; text-align:center;
+      margin:4mm 0 3mm 0;
+    }
+    .lbl-barcode svg {
+      width:88mm; max-width:100%; height:25mm; display:block; margin:0 auto;
+    }
+    .lbl-mid {
+      display:flex; align-items:center; gap:4.5mm;
+      margin:1.5mm 0 3.5mm 0;
+    }
+    .lbl-qr-pay {
+      width:24mm; height:24mm; flex:0 0 24mm;
+      display:flex; align-items:center; justify-content:center;
+    }
     .lbl-qr-pay img, .lbl-qr-pay canvas { width:100% !important; height:100% !important; display:block; }
-    .lbl-meta { font-size:11.2pt; font-weight:700; line-height:1.5; color:#000; }
-    .lbl-specs { font-size:11.4pt; font-weight:400; line-height:1.58; color:#000; margin-top:1mm; }
-    .lbl-foot { display:flex; justify-content:space-between; align-items:flex-end; gap:3mm; margin-top:auto; padding-top:3mm; }
-    .lbl-foot-text { font-size:8.6pt; font-weight:400; line-height:1.32; color:#000; flex:1; }
-    .lbl-halal { width:13.5mm; height:auto; object-fit:contain; flex:0 0 13.5mm; }
 
+    /* Baris 7 & 8: Best Before & Lot rata titik dua */
+    .lbl-meta-table {
+      border-collapse:collapse; font-size:13.8pt; line-height:1.38; color:#181818;
+      font-family: "VT323", "Courier New", monospace;
+    }
+    .lbl-meta-table td { border:none; padding:0.5mm 0; vertical-align:baseline; }
+    .lbl-meta-label { width:32mm; white-space:nowrap; }
+    .lbl-meta-colon { width:4.5mm; text-align:center; }
+    .lbl-meta-val { white-space:nowrap; }
+
+    /* Baris 9, 10, 11, 12: rata kolom label, titik dua, dan nilai */
+    .lbl-specs-table {
+      width:100%; border-collapse:collapse;
+      font-size:13.8pt; line-height:1.42; color:#181818;
+      font-family: "VT323", "Courier New", monospace;
+      margin-top:0.5mm;
+    }
+    .lbl-specs-table td { border:none; padding:0.4mm 0; vertical-align:baseline; }
+    .lbl-spec-label { width:42mm; white-space:nowrap; }
+    .lbl-spec-colon { width:5mm; text-align:center; }
+    .lbl-spec-val { white-space:nowrap; }
+
+    /* Baris 13, 14, 15: Produced By, Allergen, Halal */
+    .lbl-foot {
+      display:flex; justify-content:space-between; align-items:flex-end;
+      gap:3mm; margin-top:auto; padding-top:2.5mm;
+    }
+    .lbl-foot-text {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size:10.6pt; font-weight:600; line-height:1.22; color:#181818;
+      flex:1;
+    }
+    .lbl-foot-title { font-weight:700; margin-bottom:0.4mm; }
+    .lbl-halal {
+      width:15.5mm; height:auto; object-fit:contain; flex:0 0 15.5mm;
+    }
+
+    /* Tab Hasil */
     .grid-result { display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }
     table { width:100%; border-collapse:collapse; font-size:12.5px; }
     th, td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
@@ -103,21 +165,21 @@
         <div class="row2">
           <div class="field">
             <label>Best Before (tanggal saja)</label>
-            <input id="bestBeforeInput" placeholder="02 JAN 2026" />
+            <input id="bestBeforeInput" placeholder="02 JUN 2028" />
           </div>
           <div class="field">
             <label>Lot (nomor saja)</label>
-            <input id="lotInput" placeholder="WHFHJHJ" />
+            <input id="lotInput" placeholder="BF120BA101" />
           </div>
         </div>
         <div class="row2">
           <div class="field">
             <label>Gross Weight (gr)</label>
-            <input id="grossInput" placeholder="1200" />
+            <input id="grossInput" placeholder="6,200" />
           </div>
           <div class="field">
             <label>Contained</label>
-            <input id="containedInput" placeholder="Ctn of 20Kilogram" />
+            <input id="containedInput" placeholder="10 Pack @ 18 pcs" />
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -216,10 +278,14 @@
       renderFormLabel();
     }
 
+    function stripPrefix(val, prefix) {
+      return String(val || "").replace(new RegExp("^" + prefix + "\s*:\s*", "i"), "").trim();
+    }
+
     function buildLabelDataFromForm() {
       const p = state.filtered[document.getElementById("productSelect").value] || {};
-      const bbRaw = document.getElementById("bestBeforeInput").value.trim();
-      const lotRaw = document.getElementById("lotInput").value.trim();
+      const bbRaw = stripPrefix(document.getElementById("bestBeforeInput").value, "Best Before");
+      const lotRaw = stripPrefix(document.getElementById("lotInput").value, "Lot");
       const bbText = `Best Before : ${bbRaw}`;
       const lotText = `Lot : ${lotRaw}`;
       const gtin = p.gtin || "";
@@ -240,15 +306,25 @@
         storage: p.storage || "",
         qr_url: state.format.qr_url || "https://greenrebelfoods.com/",
         brand_text: state.format.brand_text || "Green Rebel",
-        produced_by: state.format.produced_by || "Produced By\nPT. Organik Adil Sejahtera\nTaman Tekno 2 Blok H9 No 03, Tangerang Selatan, Banten - 15314",
+        produced_by: state.format.produced_by || "PT. Organik Adil Sejahtera\nTaman Tekno 2 Blok H9 No 03, Tangerang Selatan, Banten - 15314",
         allergen_text: state.format.allergen_text || "Manufactured at a facility that processes Wheat, Soy, Peanut, Tree nuts, and Sesame",
         halal_logo_url: state.format.halal_logo_url || "./assets/halal-indonesia.png"
       };
     }
 
+    function splitProducedBy(raw) {
+      const lines = String(raw || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length && /^produced\s*by$/i.test(lines[0])) lines.shift();
+      return lines.join("<br>");
+    }
+
     function renderLabelInto(containerId, d, prefixId) {
       const el = document.getElementById(containerId);
       const hasPayload = Boolean(d.qr_payload);
+      const bbVal = stripPrefix(d.best_before, "Best Before");
+      const lotVal = stripPrefix(d.lot, "Lot");
+      const prodLines = splitProducedBy(d.produced_by);
+
       el.innerHTML = `
         <div>
           <div class="lbl-top">
@@ -259,22 +335,47 @@
           <div class="lbl-barcode"><svg id="${prefixId}_barcode"></svg></div>
           <div class="lbl-mid">
             <div id="${prefixId}_qrPayload" class="lbl-qr-pay" style="visibility:${hasPayload ? "visible" : "hidden"};"></div>
-            <div class="lbl-meta">
-              <div>${esc(d.best_before)}</div>
-              <div>${esc(d.lot)}</div>
-            </div>
+            <table class="lbl-meta-table">
+              <tr>
+                <td class="lbl-meta-label">Best Before</td>
+                <td class="lbl-meta-colon">:</td>
+                <td class="lbl-meta-val">${esc(bbVal)}</td>
+              </tr>
+              <tr>
+                <td class="lbl-meta-label">Lot</td>
+                <td class="lbl-meta-colon">:</td>
+                <td class="lbl-meta-val">${esc(lotVal)}</td>
+              </tr>
+            </table>
           </div>
-          <div class="lbl-specs">
-            <div>Nett Weight (gr): ${esc(d.nett_weight)}</div>
-            <div>Gross Weight (gr): ${esc(d.gross_weight)}</div>
-            <div>Contained : ${esc(d.contained)}</div>
-            <div>Storage : ${esc(d.storage)}</div>
-          </div>
+          <table class="lbl-specs-table">
+            <tr>
+              <td class="lbl-spec-label">Nett Weight (gr)</td>
+              <td class="lbl-spec-colon">:</td>
+              <td class="lbl-spec-val">${esc(d.nett_weight)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-spec-label">Gross Weight (gr)</td>
+              <td class="lbl-spec-colon">:</td>
+              <td class="lbl-spec-val">${esc(d.gross_weight)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-spec-label">Contained</td>
+              <td class="lbl-spec-colon">:</td>
+              <td class="lbl-spec-val">${esc(d.contained)}</td>
+            </tr>
+            <tr>
+              <td class="lbl-spec-label">Storage</td>
+              <td class="lbl-spec-colon">:</td>
+              <td class="lbl-spec-val">${esc(d.storage)}</td>
+            </tr>
+          </table>
         </div>
         <div class="lbl-foot">
           <div class="lbl-foot-text">
-            ${nl2br(d.produced_by)}<br>
-            ${nl2br(d.allergen_text)}
+            <div class="lbl-foot-title">Produced By</div>
+            <div>${prodLines}</div>
+            <div>${nl2br(d.allergen_text)}</div>
           </div>
           <img class="lbl-halal" src="${esc(d.halal_logo_url)}" alt="Halal" onerror="this.style.display='none'" />
         </div>
@@ -289,13 +390,13 @@
       if (d.gtin) {
         JsBarcode(`#${prefixId}_barcode`, String(d.gtin), {
           format: "CODE128",
-          width: 2.3,
-          height: 76,
+          width: 2.5,
+          height: 82,
           displayValue: true,
-          font: "Arial",
-          fontSize: 16,
+          font: "monospace",
+          fontSize: 18,
           margin: 0,
-          textMargin: 3
+          textMargin: 2
         });
       }
 
