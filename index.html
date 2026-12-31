@@ -25,7 +25,7 @@
     .btn.danger { color:#991b1b; border-color:#fecaca; background:#fef2f2; }
     .container { max-width:1360px; margin:14px auto; padding:0 14px; }
     .grid-form { display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; }
-    .grid-studio { display:grid; grid-template-columns: 390px 1fr; gap:18px; align-items:start; }
+    .grid-studio { display:grid; grid-template-columns: 410px 1fr; gap:18px; align-items:start; }
     .grid-result { display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }
     .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
     .field { margin-bottom:9px; }
@@ -73,6 +73,13 @@
     }
     .lbl-barcode svg { width:100%; height:100%; display:block; pointer-events:none; }
     .lbl-halal, .lbl-extra-img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; }
+
+    .quick-box {
+      border:1px solid #e2e8f0; background:#f8fafc; border-radius:10px; padding:10px; margin-bottom:10px;
+    }
+    .quick-row { display:flex; align-items:center; gap:8px; margin-top:6px; }
+    .quick-row input[type="range"] { flex:1; }
+    .size-badge { min-width:56px; text-align:right; font-weight:700; font-size:12px; color:#14532d; }
 
     table.hist { width:100%; border-collapse:collapse; font-size:12.5px; }
     table.hist th, table.hist td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
@@ -195,10 +202,8 @@
     <section id="tabStudio" class="grid-studio" style="display:none;">
       <div class="panel studio-panel">
         <div class="hint">
-          <strong>Cara pakai cepat:</strong><br/>
-          1. <b>Geser (drag)</b> elemen apa saja di label.<br/>
-          2. <b>Tarik pojok kanan bawah</b> untuk memperbesar/mengecilkan.<br/>
-          3. <b>Klik 2x (double-click)</b> elemen untuk edit teks, ketik nama font bebas, ukuran font, atau posisi.
+          <strong>Edit Cepat (Langsung Berubah):</strong><br/>
+          Pilih elemen lalu ubah tulisan, geser slider ukuran huruf atau tombol <b>A- / A+</b>. Bisa juga <b>drag</b> posisi &amp; klik <b>Simpan ke Master Format</b> agar otomatis terupdate.
         </div>
 
         <div class="field">
@@ -206,17 +211,41 @@
           <select id="selectedItemSelect" onchange="selectItem(this.value)"></select>
         </div>
 
+        <div class="quick-box" id="quickFontBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12px;">Ukuran Huruf (Live)</strong>
+            <div style="display:flex;gap:4px;">
+              <button class="btn" style="padding:3px 8px;" onclick="stepFontSize(-1)">A-</button>
+              <button class="btn" style="padding:3px 8px;" onclick="stepFontSize(1)">A+</button>
+            </div>
+          </div>
+          <div class="quick-row">
+            <input type="range" id="quickFontRange" min="7" max="96" step="0.5" oninput="setQuickFontSize(this.value)" />
+            <span class="size-badge" id="quickFontValue">32 pt</span>
+          </div>
+          <div class="field" style="margin-top:8px;margin-bottom:0;">
+            <label>Font (ketik bebas, live)</label>
+            <input type="text" id="quickFontInput" list="fontPresets" oninput="setQuickFontFamily(this.value)" placeholder="Contoh: Arial, VT323, Georgia" />
+          </div>
+        </div>
+
+        <div class="field" id="quickTextBox">
+          <label>Ubah Tulisan Langsung (Live)</label>
+          <textarea id="quickTextInput" rows="3" oninput="setQuickText(this.value)" placeholder="Ketik perubahan tulisan di sini..."></textarea>
+        </div>
+
         <div class="field">
           <label>Sisip / Ganti Gambar Halal</label>
           <input type="file" accept="image/*" onchange="handleImageUpload(event, 'halal')" />
         </div>
         <div class="field">
-          <label>Sisip Gambar Tambahan (bisa digeser & di-resize)</label>
+          <label>Sisip Gambar Tambahan (bisa digeser &amp; di-resize)</label>
           <input type="file" accept="image/*" onchange="handleImageUpload(event, 'extra')" />
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn primary" onclick="openEditorForSelected()">Edit Elemen (Klik 2x)</button>
+          <button class="btn primary" onclick="saveMasterFormat()">Simpan ke Master Format</button>
+          <button class="btn" onclick="openEditorForSelected()">Edit Detail / Teks</button>
           <button class="btn" onclick="saveLayout(true)">Simpan Posisi</button>
           <button class="btn" onclick="resetLayout()">Reset Posisi</button>
           <button class="btn" onclick="exportLayout()">Export JSON</button>
@@ -279,7 +308,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxB9cPrXdA2SpxIM85kSfLehHsSRva0iMf6PQh5aHPVbAnzUvx-yfPw_7RMepmmu0Qi/exec";
-    const LAYOUT_KEY = "postek_label_drag_layout_v5";
+    const LAYOUT_KEY = "postek_label_drag_layout_v7";
 
     const DEFAULT_ITEMS = {
       qrWeb:   { label: "QR Website", type: "qrWeb", x: 5.5, y: 5.5, w: 19, h: 19 },
@@ -408,11 +437,130 @@
       renderAll();
     }
 
+    function getEffectiveItemText(key) {
+      const it = state.items[key];
+      if (!it) return "";
+      if (it.text) return it.text;
+      const d = buildLabelDataFromForm();
+      if (key === "brand") return d.brand_text || "Green Rebel";
+      if (key === "name") return d.nama_barang || "";
+      if (key === "footer") return (d.produced_by || "") + "\n" + (d.allergen_text || "");
+      if (key === "meta") return `${d.best_before || "Best Before : "}\n${d.lot || "Lot : "}`;
+      if (key === "specs") return `Nett Weight (gr) : ${d.nett_weight || ""}\nGross Weight (gr) : ${d.gross_weight || ""}\nContained : ${d.contained || ""}\nStorage : ${d.storage || ""}`;
+      return "";
+    }
+
+    function syncQuickControls() {
+      const it = state.items[state.selectedKey];
+      const box = document.getElementById("quickFontBox");
+      const textBox = document.getElementById("quickTextBox");
+      if (!it) return;
+      const isText = it.type === "text" || it.type === "meta" || it.type === "specs";
+      box.style.display = isText ? "block" : "none";
+      textBox.style.display = isText ? "block" : "none";
+      if (!isText) return;
+      const sz = parseFloat(it.fontSize) || 12;
+      document.getElementById("quickFontRange").value = sz;
+      document.getElementById("quickFontValue").textContent = sz + " pt";
+      const qFont = document.getElementById("quickFontInput");
+      if (document.activeElement !== qFont) {
+        qFont.value = it.font || "";
+      }
+      const qText = document.getElementById("quickTextInput");
+      if (document.activeElement !== qText) {
+        qText.value = it.text || getEffectiveItemText(state.selectedKey);
+      }
+    }
+
+    function setQuickFontSize(val) {
+      const it = state.items[state.selectedKey];
+      if (!it) return;
+      it.fontSize = Math.max(6, parseFloat(val) || 12);
+      document.getElementById("quickFontValue").textContent = it.fontSize + " pt";
+      saveLayout(false);
+      renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
+      renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
+    }
+
+    function stepFontSize(delta) {
+      const it = state.items[state.selectedKey];
+      if (!it) return;
+      const next = Math.max(6, Math.min(120, (parseFloat(it.fontSize) || 12) + delta));
+      it.fontSize = next;
+      syncQuickControls();
+      saveLayout(false);
+      renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
+      renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
+    }
+
+    function setQuickFontFamily(val) {
+      const it = state.items[state.selectedKey];
+      if (!it) return;
+      if (val.trim()) it.font = val.trim();
+      saveLayout(false);
+      renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
+      renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
+    }
+
+    function setQuickText(val) {
+      const it = state.items[state.selectedKey];
+      if (!it) return;
+      it.text = val;
+      saveLayout(false);
+      renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
+      renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
+    }
+
+    async function saveMasterFormat() {
+      const d = buildLabelDataFromForm();
+      const brandText = state.items.brand.text || d.brand_text || "Green Rebel";
+      const footerText = state.items.footer.text || "";
+      let producedBy = d.produced_by;
+      let allergenText = d.allergen_text;
+      if (footerText.trim()) {
+        const parts = footerText.split(/\n\s*\n/);
+        if (parts.length >= 2) {
+          producedBy = parts[0].trim();
+          allergenText = parts.slice(1).join("\n").trim();
+        } else {
+          producedBy = footerText.trim();
+        }
+      }
+      const payload = {
+        brand_text: brandText,
+        produced_by: producedBy,
+        allergen_text: allergenText,
+        qr_url: d.qr_url,
+        halal_logo_url: state.items.halal.src || d.halal_logo_url,
+        layout_config: JSON.stringify(state.items)
+      };
+      document.getElementById("studioStatus").textContent = "Menyimpan ke Master Format...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveMasterFormat", data: payload })
+        });
+        const out = await res.json();
+        if (!out.ok) {
+          document.getElementById("studioStatus").textContent = "Gagal update Master Format: " + (out.error || "Unknown error");
+          return;
+        }
+        state.format = { ...state.format, ...payload };
+        saveLayout(false);
+        document.getElementById("studioStatus").textContent = "Master Format terupdate otomatis!";
+        await loadAll(true);
+      } catch (err) {
+        document.getElementById("studioStatus").textContent = "Gagal update Master Format: " + err.message;
+      }
+    }
+
     function syncSelector() {
       const sel = document.getElementById("selectedItemSelect");
       sel.innerHTML = Object.entries(state.items).map(([k, v]) =>
         `<option value="${k}" ${k === state.selectedKey ? "selected" : ""}>${esc(v.label)}</option>`
       ).join("");
+      syncQuickControls();
     }
 
     function selectItem(key) {
@@ -485,6 +633,14 @@
         state.products = data.products || [];
         state.format = data.format || {};
         state.history = data.history || [];
+        if (state.format.layout_config) {
+          try {
+            const remoteItems = JSON.parse(state.format.layout_config);
+            for (const k of Object.keys(state.items)) {
+              if (remoteItems[k]) state.items[k] = { ...state.items[k], ...remoteItems[k] };
+            }
+          } catch (_) {}
+        }
         document.getElementById("syncInfo").textContent = "Sync: " + new Date().toLocaleTimeString("id-ID");
         applyProductFilter();
         renderAll();
@@ -515,7 +671,7 @@
 
     function stripPrefix(val, prefix) {
       let s = String(val || "").trim();
-      const re = new RegExp("^(?:" + prefix + "\s*:\s*)+", "i");
+      const re = new RegExp("^(?:" + prefix + "\\s*:\\s*)+", "i");
       while (re.test(s)) s = s.replace(re, "").trim();
       return s;
     }
