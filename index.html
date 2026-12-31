@@ -25,7 +25,7 @@
     .btn.danger { color:#991b1b; border-color:#fecaca; background:#fef2f2; }
     .container { max-width:1360px; margin:14px auto; padding:0 14px; }
     .grid-form { display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; }
-    .grid-studio { display:grid; grid-template-columns: 410px 1fr; gap:18px; align-items:start; }
+    .grid-studio { display:grid; grid-template-columns: 420px 1fr; gap:18px; align-items:start; }
     .grid-result { display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }
     .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
     .field { margin-bottom:9px; }
@@ -72,6 +72,7 @@
       width:100% !important; height:100% !important; display:block; pointer-events:none;
     }
     .lbl-barcode svg { width:100%; height:100%; display:block; pointer-events:none; }
+    .lbl-item table, .lbl-item td, .lbl-item div { font-size:inherit !important; font-family:inherit !important; }
     .lbl-halal, .lbl-extra-img { width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; }
 
     .quick-box {
@@ -79,7 +80,7 @@
     }
     .quick-row { display:flex; align-items:center; gap:8px; margin-top:6px; }
     .quick-row input[type="range"] { flex:1; }
-    .size-badge { min-width:56px; text-align:right; font-weight:700; font-size:12px; color:#14532d; }
+    .size-badge { min-width:28px; text-align:right; font-weight:700; font-size:12px; color:#14532d; }
 
     table.hist { width:100%; border-collapse:collapse; font-size:12.5px; }
     table.hist th, table.hist td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
@@ -203,7 +204,7 @@
       <div class="panel studio-panel">
         <div class="hint">
           <strong>Edit Cepat (Langsung Berubah):</strong><br/>
-          Pilih elemen lalu ubah tulisan, geser slider ukuran huruf atau tombol <b>A- / A+</b>. Bisa juga <b>drag</b> posisi &amp; klik <b>Simpan ke Master Format</b> agar otomatis terupdate.
+          Pilih elemen lalu ketik ukuran huruf (pt) sendiri, pilih font klasik Word, ubah tulisan, atau <b>drag</b> posisi.
         </div>
 
         <div class="field">
@@ -212,20 +213,41 @@
         </div>
 
         <div class="quick-box" id="quickFontBox">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:12px;">Ukuran Huruf (Live)</strong>
-            <div style="display:flex;gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12px;">Ukuran Huruf (Edit Bebas)</strong>
+            <div style="display:flex;gap:4px;align-items:center;">
               <button class="btn" style="padding:3px 8px;" onclick="stepFontSize(-1)">A-</button>
               <button class="btn" style="padding:3px 8px;" onclick="stepFontSize(1)">A+</button>
+              <input type="number" id="quickFontNumber" min="4" max="140" step="0.5" oninput="setQuickFontSize(this.value)" style="width:68px;padding:3px 6px;font-size:12px;font-weight:700;" />
+              <span class="size-badge">pt</span>
             </div>
           </div>
           <div class="quick-row">
-            <input type="range" id="quickFontRange" min="7" max="96" step="0.5" oninput="setQuickFontSize(this.value)" />
-            <span class="size-badge" id="quickFontValue">32 pt</span>
+            <input type="range" id="quickFontRange" min="6" max="96" step="0.5" oninput="setQuickFontSize(this.value)" />
           </div>
-          <div class="field" style="margin-top:8px;margin-bottom:0;">
+          <div class="field" style="margin-top:8px;margin-bottom:6px;">
+            <label>Font Klasik Word (Dropdown)</label>
+            <select id="classicFontSelect" onchange="setQuickFontFamily(this.value)">
+              <option value="">-- Pilih Font Klasik Word --</option>
+              <option value='Times New Roman, Times, serif'>Times New Roman</option>
+              <option value='Georgia, "Times New Roman", serif'>Georgia</option>
+              <option value='Garamond, "Cormorant Garamond", Georgia, serif'>Garamond</option>
+              <option value='Palatino Linotype, "Book Antiqua", Palatino, serif'>Palatino Linotype</option>
+              <option value='Cambria, Georgia, serif'>Cambria</option>
+              <option value='Arial, Helvetica, sans-serif'>Arial</option>
+              <option value='Calibri, Candara, Segoe, "Segoe UI", Arial, sans-serif'>Calibri</option>
+              <option value='Verdana, Geneva, sans-serif'>Verdana</option>
+              <option value='Tahoma, Geneva, sans-serif'>Tahoma</option>
+              <option value='Trebuchet MS, Helvetica, sans-serif'>Trebuchet MS</option>
+              <option value='"Courier New", Courier, monospace'>Courier New</option>
+              <option value='Consolas, "Courier New", monospace'>Consolas</option>
+              <option value='"VT323", "Courier New", monospace'>VT323 (Label)</option>
+              <option value='"Cormorant Garamond", Georgia, "Times New Roman", serif'>Cormorant Garamond (Brand)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-top:4px;margin-bottom:0;">
             <label>Font (ketik bebas, live)</label>
-            <input type="text" id="quickFontInput" list="fontPresets" oninput="setQuickFontFamily(this.value)" placeholder="Contoh: Arial, VT323, Georgia" />
+            <input type="text" id="quickFontInput" list="fontPresets" oninput="setQuickFontFamily(this.value)" placeholder="Contoh: Times New Roman, Arial, Calibri" />
           </div>
         </div>
 
@@ -282,14 +304,22 @@
         <div class="row2">
           <div class="field">
             <label>Font (bisa diketik bebas)</label>
-            <input type="text" id="edFont" list="fontPresets" placeholder="Contoh: Arial, VT323, Georgia" />
+            <input type="text" id="edFont" list="fontPresets" placeholder="Contoh: Times New Roman, Arial, Calibri" />
             <datalist id="fontPresets">
-              <option value='"Cormorant Garamond", Georgia, "Times New Roman", serif'></option>
-              <option value='"VT323", "Courier New", monospace'></option>
-              <option value='"Inter", Arial, Helvetica, sans-serif'></option>
-              <option value="Arial, Helvetica, sans-serif"></option>
-              <option value='"Courier New", Courier, monospace'></option>
+              <option value='Times New Roman, Times, serif'></option>
               <option value='Georgia, "Times New Roman", serif'></option>
+              <option value='Garamond, "Cormorant Garamond", Georgia, serif'></option>
+              <option value='Palatino Linotype, "Book Antiqua", Palatino, serif'></option>
+              <option value='Cambria, Georgia, serif'></option>
+              <option value='Arial, Helvetica, sans-serif'></option>
+              <option value='Calibri, Candara, Segoe, "Segoe UI", Arial, sans-serif'></option>
+              <option value='Verdana, Geneva, sans-serif'></option>
+              <option value='Tahoma, Geneva, sans-serif'></option>
+              <option value='Trebuchet MS, Helvetica, sans-serif'></option>
+              <option value='"Courier New", Courier, monospace'></option>
+              <option value='Consolas, "Courier New", monospace'></option>
+              <option value='"VT323", "Courier New", monospace'></option>
+              <option value='"Cormorant Garamond", Georgia, "Times New Roman", serif'></option>
             </datalist>
           </div>
           <div class="field"><label>Ukuran Font (pt)</label><input type="number" step="0.5" id="edFontSize" /></div>
@@ -308,7 +338,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxB9cPrXdA2SpxIM85kSfLehHsSRva0iMf6PQh5aHPVbAnzUvx-yfPw_7RMepmmu0Qi/exec";
-    const LAYOUT_KEY = "postek_label_drag_layout_v7";
+    const LAYOUT_KEY = "postek_label_drag_layout_v8";
 
     const DEFAULT_ITEMS = {
       qrWeb:   { label: "QR Website", type: "qrWeb", x: 5.5, y: 5.5, w: 19, h: 19 },
@@ -460,14 +490,21 @@
       textBox.style.display = isText ? "block" : "none";
       if (!isText) return;
       const sz = parseFloat(it.fontSize) || 12;
-      document.getElementById("quickFontRange").value = sz;
-      document.getElementById("quickFontValue").textContent = sz + " pt";
+      const qRange = document.getElementById("quickFontRange");
+      const qNum = document.getElementById("quickFontNumber");
+      const qSel = document.getElementById("classicFontSelect");
+      if (qRange) qRange.value = Math.min(96, Math.max(6, sz));
+      if (qNum && document.activeElement !== qNum) qNum.value = sz;
       const qFont = document.getElementById("quickFontInput");
-      if (document.activeElement !== qFont) {
+      if (qFont && document.activeElement !== qFont) {
         qFont.value = it.font || "";
       }
+      if (qSel) {
+        const match = Array.from(qSel.options).some(opt => opt.value === (it.font || ""));
+        qSel.value = match ? (it.font || "") : "";
+      }
       const qText = document.getElementById("quickTextInput");
-      if (document.activeElement !== qText) {
+      if (qText && document.activeElement !== qText) {
         qText.value = it.text || getEffectiveItemText(state.selectedKey);
       }
     }
@@ -475,8 +512,13 @@
     function setQuickFontSize(val) {
       const it = state.items[state.selectedKey];
       if (!it) return;
-      it.fontSize = Math.max(6, parseFloat(val) || 12);
-      document.getElementById("quickFontValue").textContent = it.fontSize + " pt";
+      const parsed = parseFloat(val);
+      if (isNaN(parsed)) return;
+      it.fontSize = Math.max(4, Math.min(140, parsed));
+      const qRange = document.getElementById("quickFontRange");
+      const qNum = document.getElementById("quickFontNumber");
+      if (qRange && document.activeElement !== qRange) qRange.value = Math.min(96, Math.max(6, it.fontSize));
+      if (qNum && document.activeElement !== qNum) qNum.value = it.fontSize;
       saveLayout(false);
       renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
       renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
@@ -485,7 +527,7 @@
     function stepFontSize(delta) {
       const it = state.items[state.selectedKey];
       if (!it) return;
-      const next = Math.max(6, Math.min(120, (parseFloat(it.fontSize) || 12) + delta));
+      const next = Math.max(4, Math.min(140, (parseFloat(it.fontSize) || 12) + delta));
       it.fontSize = next;
       syncQuickControls();
       saveLayout(false);
@@ -613,7 +655,7 @@
       if (it.type === "text" || it.type === "meta" || it.type === "specs") {
         const fontVal = document.getElementById("edFont").value.trim();
         if (fontVal) it.font = fontVal;
-        it.fontSize = Math.max(6, parseFloat(document.getElementById("edFontSize").value) || 12);
+        it.fontSize = Math.max(4, Math.min(140, parseFloat(document.getElementById("edFontSize").value) || 12));
         it.text = document.getElementById("edText").value;
       }
       saveLayout(true);
@@ -752,8 +794,8 @@
 
       const brandHtml = `<div style="font-family:${it.brand.font} !important;font-size:${it.brand.fontSize}pt !important;font-weight:700;line-height:.95;white-space:nowrap;">${esc(it.brand.text || d.brand_text || "Green Rebel")}</div>`;
       const nameHtml  = `<div style="font-family:${it.name.font} !important;font-size:${it.name.fontSize}pt !important;font-weight:600;line-height:1.12;">${esc(it.name.text || d.nama_barang)}</div>`;
-      const metaHtml  = `<div style="font-family:${it.meta.font} !important;font-size:${it.meta.fontSize}pt !important;line-height:1.35;">${it.meta.text ? nl2br(it.meta.text) : metaDefault}</div>`;
-      const specsHtml = `<div style="font-family:${it.specs.font} !important;font-size:${it.specs.fontSize}pt !important;line-height:1.36;">${it.specs.text ? nl2br(it.specs.text) : specsDefault}</div>`;
+      const metaHtml  = `<div style="font-family:${it.meta.font} !important;font-size:${it.meta.fontSize}pt !important;line-height:1.25;">${it.meta.text ? nl2br(it.meta.text) : metaDefault}</div>`;
+      const specsHtml = `<div style="font-family:${it.specs.font} !important;font-size:${it.specs.fontSize}pt !important;line-height:1.25;">${it.specs.text ? nl2br(it.specs.text) : specsDefault}</div>`;
       const footHtml  = `<div style="font-family:${it.footer.font} !important;font-size:${it.footer.fontSize}pt !important;font-weight:600;line-height:1.18;">${it.footer.text ? nl2br(it.footer.text) : footDefault}</div>`;
       const halalSrc  = it.halal.src || d.halal_logo_url || "./assets/halal-indonesia.png";
       const extraHtml = it.extra.src ? `<img class="lbl-extra-img" src="${esc(it.extra.src)}" alt="Extra" />` : "";
