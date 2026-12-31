@@ -7,29 +7,29 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    :root {{ --bg:#f4f5f7; --card:#fff; --line:#e2e6ec; --accent:#14532d; }}
-    * {{ box-sizing: border-box; }}
-    body {{ margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:#000; }}
-    header {{
+    :root { --bg:#f4f5f7; --card:#fff; --line:#e2e6ec; --accent:#14532d; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:#000; }
+    header {
       background:#fff; border-bottom:1px solid var(--line); padding:10px 16px;
       display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
-    }}
-    .tabs {{ display:flex; gap:8px; }}
-    .tab-btn {{ padding:8px 14px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:700; }}
-    .tab-btn.active {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
-    .btn {{ padding:8px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:600; }}
-    .btn.primary {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
-    .container {{ max-width:1280px; margin:14px auto; padding:0 14px; }}
-    .grid-form {{ display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; }}
-    .panel {{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }}
-    .field {{ margin-bottom:10px; }}
-    .field label {{ display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#222; }}
-    .field input, .field select {{ width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; }}
-    .row2 {{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }}
-    .status {{ font-size:12px; color:#475569; margin-top:8px; min-height:18px; }}
+    }
+    .tabs { display:flex; gap:8px; }
+    .tab-btn { padding:8px 14px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:700; }
+    .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .btn { padding:8px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:600; }
+    .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .container { max-width:1280px; margin:14px auto; padding:0 14px; }
+    .grid-form { display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#222; }
+    .field input, .field select { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .status { font-size:12px; color:#475569; margin-top:8px; min-height:18px; }
 
-    .preview-wrap {{ display:flex; flex-direction:column; align-items:center; gap:10px; }}
-    .label-sheet {{
+    .preview-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
+    .label-sheet {
       width:100mm; height:150mm; background:#fff;
       padding:3.5mm 4.5mm 3.5mm 4.5mm;
       border:1px dashed #64748b;
@@ -37,44 +37,44 @@
       box-shadow:0 8px 24px rgba(0,0,0,.08);
       color:#000;
       font-family: Arial, Helvetica, sans-serif;
-    }}
-    .lbl-top {{ display:flex; align-items:center; gap:3.5mm; margin-top:0.5mm; }}
-    .lbl-qr-web {{ width:24mm; height:24mm; flex:0 0 24mm; display:flex; align-items:center; justify-content:center; }}
-    .lbl-qr-web img, .lbl-qr-web canvas {{ width:100% !important; height:100% !important; display:block; }}
-    .lbl-brand {{ font-size:27pt; font-weight:900; line-height:1; letter-spacing:-0.4px; color:#000; }}
-    .lbl-name {{ font-size:13.5pt; font-weight:700; line-height:1.18; margin-top:2.2mm; color:#000; word-break:break-word; }}
-    .lbl-barcode {{ width:100%; text-align:center; margin:4.5mm 0 3.5mm 0; }}
-    .lbl-barcode svg {{ width:84mm; max-width:100%; height:24mm; display:block; margin:0 auto; }}
-    .lbl-mid {{ display:flex; align-items:center; gap:4mm; margin:2.5mm 0 4.5mm 0; }}
-    .lbl-qr-pay {{ width:27mm; height:27mm; flex:0 0 27mm; display:flex; align-items:center; justify-content:center; }}
-    .lbl-qr-pay img, .lbl-qr-pay canvas {{ width:100% !important; height:100% !important; display:block; }}
-    .lbl-meta {{ font-size:11.2pt; font-weight:700; line-height:1.5; color:#000; }}
-    .lbl-specs {{ font-size:11.4pt; font-weight:400; line-height:1.58; color:#000; margin-top:1mm; }}
-    .lbl-foot {{ display:flex; justify-content:space-between; align-items:flex-end; gap:3mm; margin-top:auto; padding-top:3mm; }}
-    .lbl-foot-text {{ font-size:8.6pt; font-weight:400; line-height:1.32; color:#000; flex:1; }}
-    .lbl-halal {{ width:13.5mm; height:auto; object-fit:contain; flex:0 0 13.5mm; }}
+    }
+    .lbl-top { display:flex; align-items:center; gap:3.5mm; margin-top:0.5mm; }
+    .lbl-qr-web { width:24mm; height:24mm; flex:0 0 24mm; display:flex; align-items:center; justify-content:center; }
+    .lbl-qr-web img, .lbl-qr-web canvas { width:100% !important; height:100% !important; display:block; }
+    .lbl-brand { font-size:27pt; font-weight:900; line-height:1; letter-spacing:-0.4px; color:#000; }
+    .lbl-name { font-size:13.5pt; font-weight:700; line-height:1.18; margin-top:2.2mm; color:#000; word-break:break-word; }
+    .lbl-barcode { width:100%; text-align:center; margin:4.5mm 0 3.5mm 0; }
+    .lbl-barcode svg { width:84mm; max-width:100%; height:24mm; display:block; margin:0 auto; }
+    .lbl-mid { display:flex; align-items:center; gap:4mm; margin:2.5mm 0 4.5mm 0; }
+    .lbl-qr-pay { width:27mm; height:27mm; flex:0 0 27mm; display:flex; align-items:center; justify-content:center; }
+    .lbl-qr-pay img, .lbl-qr-pay canvas { width:100% !important; height:100% !important; display:block; }
+    .lbl-meta { font-size:11.2pt; font-weight:700; line-height:1.5; color:#000; }
+    .lbl-specs { font-size:11.4pt; font-weight:400; line-height:1.58; color:#000; margin-top:1mm; }
+    .lbl-foot { display:flex; justify-content:space-between; align-items:flex-end; gap:3mm; margin-top:auto; padding-top:3mm; }
+    .lbl-foot-text { font-size:8.6pt; font-weight:400; line-height:1.32; color:#000; flex:1; }
+    .lbl-halal { width:13.5mm; height:auto; object-fit:contain; flex:0 0 13.5mm; }
 
-    .grid-result {{ display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }}
-    table {{ width:100%; border-collapse:collapse; font-size:12.5px; }}
-    th, td {{ border-bottom:1px solid var(--line); padding:8px; text-align:left; }}
-    tr.clickable:hover {{ background:#f0fdf4; cursor:pointer; }}
-    tr.selected {{ background:#dcfce7; }}
+    .grid-result { display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
+    tr.clickable:hover { background:#f0fdf4; cursor:pointer; }
+    tr.selected { background:#dcfce7; }
 
-    @page {{ size:100mm 150mm; margin:0; }}
-    @media print {{
-      body {{ background:#fff; margin:0; padding:0; }}
-      header, .no-print, .panel-form, .table-panel {{ display:none !important; }}
-      .container, .grid-form, .grid-result, .panel, .preview-wrap {{
+    @page { size:100mm 150mm; margin:0; }
+    @media print {
+      body { background:#fff; margin:0; padding:0; }
+      header, .no-print, .panel-form, .table-panel { display:none !important; }
+      .container, .grid-form, .grid-result, .panel, .preview-wrap {
         margin:0 !important; padding:0 !important; border:none !important; box-shadow:none !important; display:block !important;
-      }}
-      .label-sheet {{
+      }
+      .label-sheet {
         border:none !important; box-shadow:none !important;
         width:100mm; height:150mm; page-break-after:always;
-      }}
-    }}
-    @media (max-width: 960px) {{
-      .grid-form, .grid-result {{ grid-template-columns:1fr; }}
-    }}
+      }
+    }
+    @media (max-width: 960px) {
+      .grid-form, .grid-result { grid-template-columns:1fr; }
+    }
   </style>
 </head>
 <body>
@@ -164,70 +164,70 @@
   </div>
 
   <script>
-    const API_URL = "{api_url}";
-    let state = {{ products: [], filtered: [], format: {{}}, history: [], selectedHistoryIdx: 0 }};
+    const API_URL = "https://script.google.com/macros/s/AKfycbxB9cPrXdA2SpxIM85kSfLehHsSRva0iMf6PQh5aHPVbAnzUvx-yfPw_7RMepmmu0Qi/exec";
+    let state = { products: [], filtered: [], format: {}, history: [], selectedHistoryIdx: 0 };
 
-    function switchTab(tab) {{
+    function switchTab(tab) {
       document.getElementById("tabForm").style.display = tab === "form" ? "grid" : "none";
       document.getElementById("tabResult").style.display = tab === "result" ? "grid" : "none";
       document.getElementById("tabFormBtn").classList.toggle("active", tab === "form");
       document.getElementById("tabResultBtn").classList.toggle("active", tab === "result");
       if (tab === "result") renderHistoryAndSelected();
       else renderFormLabel();
-    }}
+    }
 
-    async function loadAll(force = false) {{
+    async function loadAll(force = false) {
       const url = API_URL + (force ? (API_URL.includes("?") ? "&" : "?") + "t=" + Date.now() : "");
-      try {{
+      try {
         const res = await fetch(url);
         const data = await res.json();
-        if (!data.ok) {{
+        if (!data.ok) {
           document.getElementById("formStatus").textContent = "Error: " + data.error;
           return;
-        }}
+        }
         state.products = data.products || [];
-        state.format = data.format || {{}};
+        state.format = data.format || {};
         state.history = data.history || [];
         document.getElementById("syncInfo").textContent = "Sync: " + new Date().toLocaleTimeString("id-ID");
         applyProductFilter();
         renderHistoryAndSelected();
-      }} catch (err) {{
+      } catch (err) {
         document.getElementById("formStatus").textContent = "Gagal memuat Sheets: " + err.message;
-      }}
-    }}
+      }
+    }
 
-    function applyProductFilter() {{
+    function applyProductFilter() {
       const q = document.getElementById("filterInput").value.trim().toLowerCase();
       state.filtered = state.products.filter(p =>
         !q || p.product_name.toLowerCase().includes(q) || p.product_code.toLowerCase().includes(q)
       );
       const sel = document.getElementById("productSelect");
       sel.innerHTML = state.filtered.map((p, i) =>
-        `<option value="${{i}}">${{esc(p.product_name)}} (${{esc(p.unit || "-")}})</option>`
+        `<option value="${i}">${esc(p.product_name)} (${esc(p.unit || "-")})</option>`
       ).join("");
       onProductChange();
-    }}
+    }
 
-    function onProductChange() {{
+    function onProductChange() {
       const p = state.filtered[document.getElementById("productSelect").value];
-      if (p && !document.getElementById("containedInput").value) {{
+      if (p && !document.getElementById("containedInput").value) {
         document.getElementById("containedInput").value = p.unit || "";
-      }}
+      }
       renderFormLabel();
-    }}
+    }
 
-    function buildLabelDataFromForm() {{
-      const p = state.filtered[document.getElementById("productSelect").value] || {{}};
+    function buildLabelDataFromForm() {
+      const p = state.filtered[document.getElementById("productSelect").value] || {};
       const bbRaw = document.getElementById("bestBeforeInput").value.trim();
       const lotRaw = document.getElementById("lotInput").value.trim();
-      const bbText = `Best Before : ${{bbRaw}}`;
-      const lotText = `Lot : ${{lotRaw}}`;
+      const bbText = `Best Before : ${bbRaw}`;
+      const lotText = `Lot : ${lotRaw}`;
       const gtin = p.gtin || "";
       const nama = p.product_name || "";
       const readyQr = Boolean(gtin && nama && bbRaw && lotRaw);
-      const qrPayload = readyQr ? `${{gtin}}#${{nama}}#${{bbText}}#${{lotText}}` : "";
+      const qrPayload = readyQr ? `${gtin}#${nama}#${bbText}#${lotText}` : "";
 
-      return {{
+      return {
         product_code: p.product_code || "",
         nama_barang: nama,
         gtin,
@@ -240,54 +240,54 @@
         storage: p.storage || "",
         qr_url: state.format.qr_url || "https://greenrebelfoods.com/",
         brand_text: state.format.brand_text || "Green Rebel",
-        produced_by: state.format.produced_by || "Produced By\\nPT. Organik Adil Sejahtera\\nTaman Tekno 2 Blok H9 No 03, Tangerang Selatan, Banten - 15314",
+        produced_by: state.format.produced_by || "Produced By\nPT. Organik Adil Sejahtera\nTaman Tekno 2 Blok H9 No 03, Tangerang Selatan, Banten - 15314",
         allergen_text: state.format.allergen_text || "Manufactured at a facility that processes Wheat, Soy, Peanut, Tree nuts, and Sesame",
         halal_logo_url: state.format.halal_logo_url || "./assets/halal-indonesia.png"
-      }};
-    }}
+      };
+    }
 
-    function renderLabelInto(containerId, d, prefixId) {{
+    function renderLabelInto(containerId, d, prefixId) {
       const el = document.getElementById(containerId);
       const hasPayload = Boolean(d.qr_payload);
       el.innerHTML = `
         <div>
           <div class="lbl-top">
-            <div id="${{prefixId}}_qrWeb" class="lbl-qr-web"></div>
-            <div class="lbl-brand">${{esc(d.brand_text || "Green Rebel")}}</div>
+            <div id="${prefixId}_qrWeb" class="lbl-qr-web"></div>
+            <div class="lbl-brand">${esc(d.brand_text || "Green Rebel")}</div>
           </div>
-          <div class="lbl-name">${{esc(d.nama_barang)}}</div>
-          <div class="lbl-barcode"><svg id="${{prefixId}}_barcode"></svg></div>
+          <div class="lbl-name">${esc(d.nama_barang)}</div>
+          <div class="lbl-barcode"><svg id="${prefixId}_barcode"></svg></div>
           <div class="lbl-mid">
-            <div id="${{prefixId}}_qrPayload" class="lbl-qr-pay" style="visibility:${{hasPayload ? "visible" : "hidden"}};"></div>
+            <div id="${prefixId}_qrPayload" class="lbl-qr-pay" style="visibility:${hasPayload ? "visible" : "hidden"};"></div>
             <div class="lbl-meta">
-              <div>${{esc(d.best_before)}}</div>
-              <div>${{esc(d.lot)}}</div>
+              <div>${esc(d.best_before)}</div>
+              <div>${esc(d.lot)}</div>
             </div>
           </div>
           <div class="lbl-specs">
-            <div>Nett Weight (gr): ${{esc(d.nett_weight)}}</div>
-            <div>Gross Weight (gr): ${{esc(d.gross_weight)}}</div>
-            <div>Contained : ${{esc(d.contained)}}</div>
-            <div>Storage : ${{esc(d.storage)}}</div>
+            <div>Nett Weight (gr): ${esc(d.nett_weight)}</div>
+            <div>Gross Weight (gr): ${esc(d.gross_weight)}</div>
+            <div>Contained : ${esc(d.contained)}</div>
+            <div>Storage : ${esc(d.storage)}</div>
           </div>
         </div>
         <div class="lbl-foot">
           <div class="lbl-foot-text">
-            ${{nl2br(d.produced_by)}}<br>
-            ${{nl2br(d.allergen_text)}}
+            ${nl2br(d.produced_by)}<br>
+            ${nl2br(d.allergen_text)}
           </div>
-          <img class="lbl-halal" src="${{esc(d.halal_logo_url)}}" alt="Halal" onerror="this.style.display='none'" />
+          <img class="lbl-halal" src="${esc(d.halal_logo_url)}" alt="Halal" onerror="this.style.display='none'" />
         </div>
       `;
 
-      new QRCode(document.getElementById(`${{prefixId}}_qrWeb`), {{
+      new QRCode(document.getElementById(`${prefixId}_qrWeb`), {
         text: d.qr_url || "https://greenrebelfoods.com/",
         width: 240, height: 240,
         correctLevel: QRCode.CorrectLevel.M
-      }});
+      });
 
-      if (d.gtin) {{
-        JsBarcode(`#${{prefixId}}_barcode`, String(d.gtin), {{
+      if (d.gtin) {
+        JsBarcode(`#${prefixId}_barcode`, String(d.gtin), {
           format: "CODE128",
           width: 2.3,
           height: 76,
@@ -296,99 +296,93 @@
           fontSize: 16,
           margin: 0,
           textMargin: 3
-        }});
-      }}
+        });
+      }
 
-      if (hasPayload) {{
-        new QRCode(document.getElementById(`${{prefixId}}_qrPayload`), {{
+      if (hasPayload) {
+        new QRCode(document.getElementById(`${prefixId}_qrPayload`), {
           text: d.qr_payload,
           width: 260, height: 260,
           correctLevel: QRCode.CorrectLevel.M
-        }});
-      }}
-    }}
+        });
+      }
+    }
 
-    function renderFormLabel() {{
+    function renderFormLabel() {
       renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl");
-    }}
+    }
 
-    async function saveAndOpenResult() {{
+    async function saveAndOpenResult() {
       const payload = buildLabelDataFromForm();
-      if (!payload.nama_barang || !payload.gtin) {{
+      if (!payload.nama_barang || !payload.gtin) {
         document.getElementById("formStatus").textContent = "Pilih produk yang memiliki GTIN terlebih dahulu.";
         return;
-      }}
+      }
       document.getElementById("formStatus").textContent = "Menyimpan ke Format Label Besar...";
-      try {{
-        const res = await fetch(API_URL, {{
+      try {
+        const res = await fetch(API_URL, {
           method: "POST",
-          headers: {{ "Content-Type": "text/plain;charset=utf-8" }},
-          body: JSON.stringify({{ action: "saveLabel", data: payload }})
-        }});
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveLabel", data: payload })
+        });
         const out = await res.json();
-        if (!out.ok) {{
+        if (!out.ok) {
           document.getElementById("formStatus").textContent = "Gagal simpan: " + out.error;
           return;
-        }}
+        }
         document.getElementById("formStatus").textContent = "Tersimpan ke Sheets!";
         await loadAll(true);
         state.selectedHistoryIdx = 0;
         switchTab("result");
-      }} catch (err) {{
+      } catch (err) {
         document.getElementById("formStatus").textContent = "Gagal simpan: " + err.message;
-      }}
-    }}
+      }
+    }
 
-    function renderHistoryAndSelected() {{
+    function renderHistoryAndSelected() {
       const q = document.getElementById("historyFilter").value.trim().toLowerCase();
       const rows = state.history.filter(h =>
         !q || h.nama_barang.toLowerCase().includes(q) || h.lot.toLowerCase().includes(q) || h.gtin.toLowerCase().includes(q)
       );
       const tbody = document.getElementById("historyBody");
       tbody.innerHTML = rows.map((h, i) => `
-        <tr class="clickable ${{i === state.selectedHistoryIdx ? "selected" : ""}}" onclick="selectHistory(${{i}})">
-          <td>${{esc(h.timestamp)}}</td>
-          <td>${{esc(h.nama_barang)}}</td>
-          <td>${{esc(h.gtin)}}</td>
-          <td>${{esc(h.best_before)}}</td>
-          <td>${{esc(h.lot)}}</td>
+        <tr class="clickable ${i === state.selectedHistoryIdx ? "selected" : ""}" onclick="selectHistory(${i})">
+          <td>${esc(h.timestamp)}</td>
+          <td>${esc(h.nama_barang)}</td>
+          <td>${esc(h.gtin)}</td>
+          <td>${esc(h.best_before)}</td>
+          <td>${esc(h.lot)}</td>
         </tr>
       `).join("");
 
       const chosen = rows[state.selectedHistoryIdx] || rows[0];
-      if (chosen) {{
-        renderLabelInto("resultLabelCanvas", {{
+      if (chosen) {
+        renderLabelInto("resultLabelCanvas", {
           ...chosen,
           halal_logo_url: state.format.halal_logo_url || "./assets/halal-indonesia.png"
-        }}, "resLbl");
-      }} else {{
+        }, "resLbl");
+      } else {
         document.getElementById("resultLabelCanvas").innerHTML = "<div style='padding:12px;color:#64748b;'>Belum ada data tersimpan.</div>";
-      }}
-    }}
+      }
+    }
 
-    function selectHistory(i) {{
+    function selectHistory(i) {
       state.selectedHistoryIdx = i;
       renderHistoryAndSelected();
-    }}
+    }
 
-    function esc(s) {{
-      return String(s || "").replace(/[&<>"']/g, m => ({{ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }}[m]));
-    }}
-    function nl2br(s) {{ return esc(s).replace(/\\n/g, "<br>"); }}
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function nl2br(s) { return esc(s).replace(/\n/g, "<br>"); }
 
-    ["filterInput", "bestBeforeInput", "lotInput", "grossInput", "containedInput"].forEach(id => {{
+    ["filterInput", "bestBeforeInput", "lotInput", "grossInput", "containedInput"].forEach(id => {
       document.getElementById(id).addEventListener("input", id === "filterInput" ? applyProductFilter : renderFormLabel);
-    }});
+    });
     document.getElementById("productSelect").addEventListener("change", onProductChange);
-    document.getElementById("historyFilter").addEventListener("input", () => {{ state.selectedHistoryIdx = 0; renderHistoryAndSelected(); }});
+    document.getElementById("historyFilter").addEventListener("input", () => { state.selectedHistoryIdx = 0; renderHistoryAndSelected(); });
 
     loadAll();
   </script>
 </body>
 </html>
-"""
-
-with open("index 2.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Created index 2.html successfully")
