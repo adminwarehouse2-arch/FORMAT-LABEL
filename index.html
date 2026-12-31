@@ -25,13 +25,14 @@
     .btn.danger { color:#991b1b; border-color:#fecaca; background:#fef2f2; }
     .container { max-width:1360px; margin:14px auto; padding:0 14px; }
     .grid-form { display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; }
-    .grid-studio { display:grid; grid-template-columns: 420px 1fr; gap:18px; align-items:start; }
+    .grid-studio { display:grid; grid-template-columns: 430px 1fr; gap:18px; align-items:start; }
     .grid-result { display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }
     .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
     .field { margin-bottom:9px; }
     .field label { display:block; font-size:11.5px; font-weight:700; margin-bottom:3px; color:#222; }
     .field input, .field select, .field textarea { width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-family:inherit; }
     .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
     .status { font-size:12px; color:#475569; margin-top:8px; min-height:18px; }
     .hint { font-size:11.5px; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:10px; line-height:1.45; }
 
@@ -203,13 +204,41 @@
     <section id="tabStudio" class="grid-studio" style="display:none;">
       <div class="panel studio-panel">
         <div class="hint">
-          <strong>Edit Cepat (Langsung Berubah):</strong><br/>
-          Pilih elemen lalu ketik ukuran huruf (pt) sendiri, pilih font klasik Word, ubah tulisan, atau <b>drag</b> posisi.
+          <strong>Edit Ukuran &amp; Posisi (Selalu Aktif untuk Semua Elemen):</strong><br/>
+          Pilih elemen apa saja (teks, QR, Barcode, Halal) lalu edit <b>W (mm)</b>, <b>H (mm)</b>, <b>X/Y (mm)</b>, atau <b>Ukuran Huruf (pt)</b> secara langsung.
         </div>
 
         <div class="field">
           <label>Elemen Terpilih</label>
           <select id="selectedItemSelect" onchange="selectItem(this.value)"></select>
+        </div>
+
+        <div class="quick-box" id="quickSizeBox">
+          <strong style="font-size:12px;">Ukuran Kotak / Objek (mm - Semua Elemen)</strong>
+          <div class="row3" style="margin-top:6px;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Lebar W (mm)</label>
+              <input type="number" id="quickW" min="4" max="100" step="0.5" oninput="setQuickDim('w', this.value)" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Tinggi H (mm)</label>
+              <input type="number" id="quickH" min="0" max="150" step="0.5" oninput="setQuickDim('h', this.value)" placeholder="auto" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Skala (%)</label>
+              <input type="number" id="quickScale" min="25" max="250" step="5" oninput="setQuickScale(this.value)" placeholder="100" />
+            </div>
+          </div>
+          <div class="row2" style="margin-top:6px;">
+            <div class="field" style="margin-bottom:0;">
+              <label>X (mm)</label>
+              <input type="number" id="quickX" min="-20" max="100" step="0.5" oninput="setQuickDim('x', this.value)" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Y (mm)</label>
+              <input type="number" id="quickY" min="-20" max="150" step="0.5" oninput="setQuickDim('y', this.value)" />
+            </div>
+          </div>
         </div>
 
         <div class="quick-box" id="quickFontBox">
@@ -266,9 +295,9 @@
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn primary" onclick="saveMasterFormat()">Simpan ke Master Format</button>
+          <button class="btn primary" onclick="saveLayout(true)">Simpan Posisi &amp; Ukuran</button>
+          <button class="btn" onclick="saveMasterFormat()">Sync ke Master Format</button>
           <button class="btn" onclick="openEditorForSelected()">Edit Detail / Teks</button>
-          <button class="btn" onclick="saveLayout(true)">Simpan Posisi</button>
           <button class="btn" onclick="resetLayout()">Reset Posisi</button>
           <button class="btn" onclick="exportLayout()">Export JSON</button>
           <label class="btn" style="cursor:pointer;">Import JSON <input type="file" accept=".json" style="display:none;" onchange="importLayout(event)" /></label>
@@ -338,19 +367,19 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxB9cPrXdA2SpxIM85kSfLehHsSRva0iMf6PQh5aHPVbAnzUvx-yfPw_7RMepmmu0Qi/exec";
-    const LAYOUT_KEY = "postek_label_drag_layout_v8";
+    const LAYOUT_KEY = "postek_label_drag_layout_v9";
 
     const DEFAULT_ITEMS = {
-      qrWeb:   { label: "QR Website", type: "qrWeb", x: 5.5, y: 5.5, w: 19, h: 19 },
-      brand:   { label: "Brand", type: "text", x: 28, y: 6.5, w: 66, h: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 32, text: "" },
-      name:    { label: "Nama Produk", type: "text", x: 5.5, y: 26.5, w: 89, h: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 14.2, text: "" },
-      barcode: { label: "Barcode GTIN", type: "barcode", x: 5.5, y: 43, w: 89, h: 24 },
-      qrPay:   { label: "QR Payload", type: "qrPay", x: 5.5, y: 71, w: 22.5, h: 22.5 },
-      meta:    { label: "Best Before & Lot", type: "meta", x: 31, y: 73, w: 63.5, h: "", font: '"VT323", "Courier New", monospace', fontSize: 12.6, text: "" },
-      specs:   { label: "Spesifikasi (9-12)", type: "specs", x: 5.5, y: 96.5, w: 89, h: "", font: '"VT323", "Courier New", monospace', fontSize: 12.8, text: "" },
-      footer:  { label: "Produced By & Allergen", type: "text", x: 5.5, y: 123, w: 72, h: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 9.8, text: "" },
-      halal:   { label: "Logo Halal", type: "image", x: 79.5, y: 127.5, w: 15, h: 16.5, src: "./assets/halal-indonesia.png" },
-      extra:   { label: "Gambar Tambahan", type: "image", x: 79.5, y: 110, w: 14, h: 14, src: "" }
+      qrWeb:   { label: "QR Website", type: "qrWeb", x: 5.5, y: 5.5, w: 19, h: 19, baseW: 19, baseH: 19 },
+      brand:   { label: "Brand", type: "text", x: 28, y: 6.5, w: 66, h: "", baseW: 66, baseH: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 32, baseFontSize: 32, text: "" },
+      name:    { label: "Nama Produk", type: "text", x: 5.5, y: 26.5, w: 89, h: "", baseW: 89, baseH: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 14.2, baseFontSize: 14.2, text: "" },
+      barcode: { label: "Barcode GTIN", type: "barcode", x: 5.5, y: 43, w: 89, h: 24, baseW: 89, baseH: 24 },
+      qrPay:   { label: "QR Payload", type: "qrPay", x: 5.5, y: 71, w: 22.5, h: 22.5, baseW: 22.5, baseH: 22.5 },
+      meta:    { label: "Best Before & Lot", type: "meta", x: 31, y: 73, w: 63.5, h: "", baseW: 63.5, baseH: "", font: '"VT323", "Courier New", monospace', fontSize: 12.6, baseFontSize: 12.6, text: "" },
+      specs:   { label: "Spesifikasi (9-12)", type: "specs", x: 5.5, y: 96.5, w: 89, h: "", baseW: 89, baseH: "", font: '"VT323", "Courier New", monospace', fontSize: 12.8, baseFontSize: 12.8, text: "" },
+      footer:  { label: "Produced By & Allergen", type: "text", x: 5.5, y: 123, w: 72, h: "", baseW: 72, baseH: "", font: '"Cormorant Garamond", Georgia, "Times New Roman", serif', fontSize: 9.8, baseFontSize: 9.8, text: "" },
+      halal:   { label: "Logo Halal", type: "image", x: 79.5, y: 127.5, w: 15, h: 16.5, baseW: 15, baseH: 16.5, src: "./assets/halal-indonesia.png" },
+      extra:   { label: "Gambar Tambahan", type: "image", x: 79.5, y: 110, w: 14, h: 14, baseW: 14, baseH: 14, src: "" }
     };
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_ITEMS)); }
@@ -374,10 +403,10 @@
         box.style.left = it.x + "mm";
         box.style.top = it.y + "mm";
       } else {
-        it.w = Math.max(6, Math.round((origW + dxMm) * 2) / 2);
+        it.w = Math.max(4, Math.round((origW + dxMm) * 2) / 2);
         box.style.width = it.w + "mm";
         if (it.type === "qrWeb" || it.type === "qrPay" || it.type === "barcode" || it.type === "image") {
-          it.h = Math.max(6, Math.round((origH + dyMm) * 2) / 2);
+          it.h = Math.max(4, Math.round((origH + dyMm) * 2) / 2);
           box.style.height = it.h + "mm";
         }
       }
@@ -408,7 +437,7 @@
 
     function saveLayout(showMsg = false) {
       localStorage.setItem(LAYOUT_KEY, JSON.stringify(state.items));
-      if (showMsg) document.getElementById("studioStatus").textContent = "Posisi & layout tersimpan.";
+      if (showMsg) document.getElementById("studioStatus").textContent = "Posisi & ukuran tersimpan di browser.";
     }
 
     function resetLayout() {
@@ -482,9 +511,24 @@
 
     function syncQuickControls() {
       const it = state.items[state.selectedKey];
+      if (!it) return;
+
+      const qX = document.getElementById("quickX");
+      const qY = document.getElementById("quickY");
+      const qW = document.getElementById("quickW");
+      const qH = document.getElementById("quickH");
+      const qScale = document.getElementById("quickScale");
+      if (qX && document.activeElement !== qX) qX.value = it.x;
+      if (qY && document.activeElement !== qY) qY.value = it.y;
+      if (qW && document.activeElement !== qW) qW.value = it.w;
+      if (qH && document.activeElement !== qH) qH.value = (it.h === "" || it.h === undefined) ? "" : it.h;
+      if (qScale && document.activeElement !== qScale) {
+        const baseW = it.baseW || it.w || 1;
+        qScale.value = Math.round((it.w / baseW) * 100);
+      }
+
       const box = document.getElementById("quickFontBox");
       const textBox = document.getElementById("quickTextBox");
-      if (!it) return;
       const isText = it.type === "text" || it.type === "meta" || it.type === "specs";
       box.style.display = isText ? "block" : "none";
       textBox.style.display = isText ? "block" : "none";
@@ -496,17 +540,51 @@
       if (qRange) qRange.value = Math.min(96, Math.max(6, sz));
       if (qNum && document.activeElement !== qNum) qNum.value = sz;
       const qFont = document.getElementById("quickFontInput");
-      if (qFont && document.activeElement !== qFont) {
-        qFont.value = it.font || "";
-      }
+      if (qFont && document.activeElement !== qFont) qFont.value = it.font || "";
       if (qSel) {
         const match = Array.from(qSel.options).some(opt => opt.value === (it.font || ""));
         qSel.value = match ? (it.font || "") : "";
       }
       const qText = document.getElementById("quickTextInput");
-      if (qText && document.activeElement !== qText) {
-        qText.value = it.text || getEffectiveItemText(state.selectedKey);
+      if (qText && document.activeElement !== qText) qText.value = it.text || getEffectiveItemText(state.selectedKey);
+    }
+
+    function setQuickDim(prop, val) {
+      const it = state.items[state.selectedKey];
+      if (!it) return;
+      if (prop === "h" && String(val).trim() === "") {
+        it.h = "";
+      } else {
+        const parsed = parseFloat(val);
+        if (isNaN(parsed)) return;
+        if (prop === "w") it.w = Math.max(4, Math.min(100, parsed));
+        else if (prop === "h") it.h = Math.max(4, Math.min(150, parsed));
+        else if (prop === "x") it.x = Math.max(-20, Math.min(100, parsed));
+        else if (prop === "y") it.y = Math.max(-20, Math.min(150, parsed));
       }
+      saveLayout(false);
+      renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
+      renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
+    }
+
+    function setQuickScale(val) {
+      const it = state.items[state.selectedKey];
+      if (!it) return;
+      const pct = parseFloat(val);
+      if (isNaN(pct) || pct <= 0) return;
+      const ratio = pct / 100;
+      const baseW = it.baseW || it.w || 20;
+      it.w = Math.max(4, Math.round(baseW * ratio * 2) / 2);
+      if (it.baseH !== "" && it.baseH !== undefined) {
+        it.h = Math.max(4, Math.round(it.baseH * ratio * 2) / 2);
+      }
+      if (it.baseFontSize) {
+        it.fontSize = Math.max(4, Math.min(140, Math.round(it.baseFontSize * ratio * 2) / 2));
+      }
+      syncQuickControls();
+      saveLayout(false);
+      renderLabelInto("labelCanvas", buildLabelDataFromForm(), "formLbl", false);
+      renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl", true);
     }
 
     function setQuickFontSize(val) {
@@ -585,7 +663,7 @@
         });
         const out = await res.json();
         if (!out.ok) {
-          document.getElementById("studioStatus").textContent = "Gagal update Master Format: " + (out.error || "Unknown error");
+          document.getElementById("studioStatus").textContent = "Master Format di Sheets belum mendukung saveMasterFormat (layout tetap tersimpan lokal).";
           return;
         }
         state.format = { ...state.format, ...payload };
@@ -649,7 +727,7 @@
       if (!it) return;
       it.x = parseFloat(document.getElementById("edX").value) || 0;
       it.y = parseFloat(document.getElementById("edY").value) || 0;
-      it.w = Math.max(5, parseFloat(document.getElementById("edW").value) || it.w);
+      it.w = Math.max(4, parseFloat(document.getElementById("edW").value) || it.w);
       const rawH = document.getElementById("edH").value.trim();
       it.h = rawH === "" ? "" : (parseFloat(rawH) || "");
       if (it.type === "text" || it.type === "meta" || it.type === "specs") {
