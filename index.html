@@ -3,143 +3,87 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Postek Label Generator 100x150mm</title>
+  <title>Postek Label Studio 100x150mm</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700;800&family=VT323&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root { --bg:#f4f5f7; --card:#fff; --line:#e2e6ec; --accent:#14532d; }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--bg); color:#111; }
+    body { margin:0; font-family: "Inter", Arial, sans-serif; background:var(--bg); color:#111; }
     header {
       background:#fff; border-bottom:1px solid var(--line); padding:10px 16px;
       display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
     }
-    .tabs { display:flex; gap:8px; }
-    .tab-btn { padding:8px 14px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:700; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab-btn { padding:8px 14px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px; }
     .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .btn { padding:8px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:600; }
+    .btn { padding:7px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; font-weight:600; font-size:12.5px; }
     .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .container { max-width:1280px; margin:14px auto; padding:0 14px; }
+    .btn.danger { color:#991b1b; border-color:#fecaca; background:#fef2f2; }
+    .container { max-width:1360px; margin:14px auto; padding:0 14px; }
     .grid-form { display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; }
+    .grid-studio { display:grid; grid-template-columns: 440px 1fr; gap:18px; align-items:start; }
     .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
-    .field { margin-bottom:10px; }
-    .field label { display:block; font-size:12px; font-weight:700; margin-bottom:4px; color:#222; }
-    .field input, .field select { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; }
+    .field { margin-bottom:9px; }
+    .field label { display:block; font-size:11.5px; font-weight:700; margin-bottom:3px; color:#222; }
+    .field input, .field select, .field textarea { width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; font-family:inherit; }
     .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
     .status { font-size:12px; color:#475569; margin-top:8px; min-height:18px; }
+    .section-title { font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--accent); margin:12px 0 6px; padding-top:8px; border-top:1px solid var(--line); }
+    .section-title:first-child { border-top:none; margin-top:0; padding-top:0; }
 
-    /* Label 100x150mm mengikuti foto fisik Postek (1..15) */
     .preview-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
     .label-sheet {
       width:100mm; height:150mm; background:#fff;
-      padding:5.5mm 5.5mm 4.8mm 5.5mm;
       border:1px dashed #64748b;
       display:flex; flex-direction:column; justify-content:space-between;
       box-shadow:0 8px 24px rgba(0,0,0,.08);
-      color:#1b1b1b;
-      font-family: "VT323", "Courier New", monospace;
+      color:#181818;
       overflow:hidden;
+      position:relative;
     }
-    .lbl-top {
-      display:flex; align-items:center; gap:4mm;
-    }
-    .lbl-qr-web {
-      width:19mm; height:19mm; flex:0 0 19mm;
-      display:flex; align-items:center; justify-content:center;
-    }
+    .lbl-top { display:flex; align-items:center; }
     .lbl-qr-web img, .lbl-qr-web canvas { width:100% !important; height:100% !important; display:block; }
-    .lbl-brand {
-      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-      font-size:32pt; font-weight:700; line-height:0.95;
-      letter-spacing:-0.3px; color:#181818;
-    }
-    .lbl-name {
-      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-      font-size:14.2pt; font-weight:600; line-height:1.12;
-      margin-top:2.2mm; color:#181818;
-      word-break:break-word;
-    }
-    .lbl-barcode {
-      width:100%; text-align:center;
-      margin:3.5mm 0 2.5mm 0;
-    }
-    .lbl-barcode svg {
-      width:86mm; max-width:100%; height:23mm; display:block; margin:0 auto;
-    }
-    .lbl-mid {
-      display:flex; align-items:center; gap:4mm;
-      margin:1.5mm 0 3mm 0;
-      width:100%;
-    }
-    .lbl-qr-pay {
-      width:22.5mm; height:22.5mm; flex:0 0 22.5mm;
-      display:flex; align-items:center; justify-content:center;
-    }
+    .lbl-brand { line-height:0.95; word-break:break-word; }
+    .lbl-name { line-height:1.14; word-break:break-word; }
+    .lbl-barcode { width:100%; text-align:center; }
+    .lbl-barcode svg { display:block; margin:0 auto; max-width:100%; }
+    .lbl-mid { display:flex; align-items:center; width:100%; }
     .lbl-qr-pay img, .lbl-qr-pay canvas { width:100% !important; height:100% !important; display:block; }
+    .lbl-meta-table, .lbl-specs-table { border-collapse:collapse; table-layout:fixed; }
+    .lbl-meta-table { flex:1; min-width:0; }
+    .lbl-specs-table { width:100%; }
+    .lbl-meta-table td, .lbl-specs-table td { border:none; padding:0.35mm 0; vertical-align:baseline; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .lbl-foot { display:flex; justify-content:space-between; align-items:flex-end; gap:2.5mm; margin-top:auto; }
+    .lbl-foot-text { flex:1; min-width:0; }
+    .lbl-halal { object-fit:contain; flex-shrink:0; }
+    .lbl-extra-img { object-fit:contain; flex-shrink:0; }
 
-    /* Baris 7 & 8: Best Before & Lot rata titik dua, muat dalam lebar label */
-    .lbl-meta-table {
-      flex:1; min-width:0;
-      border-collapse:collapse; table-layout:fixed;
-      font-size:12.6pt; line-height:1.35; color:#181818;
-      font-family: "VT323", "Courier New", monospace;
-    }
-    .lbl-meta-table td { border:none; padding:0.4mm 0; vertical-align:baseline; }
-    .lbl-meta-label { width:23mm; white-space:nowrap; }
-    .lbl-meta-colon { width:3.5mm; text-align:center; }
-    .lbl-meta-val { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-
-    /* Baris 9, 10, 11, 12: rata kolom label, titik dua, dan nilai */
-    .lbl-specs-table {
-      width:100%; border-collapse:collapse; table-layout:fixed;
-      font-size:12.8pt; line-height:1.36; color:#181818;
-      font-family: "VT323", "Courier New", monospace;
-      margin-top:0.5mm;
-    }
-    .lbl-specs-table td { border:none; padding:0.35mm 0; vertical-align:baseline; }
-    .lbl-spec-label { width:36mm; white-space:nowrap; }
-    .lbl-spec-colon { width:4mm; text-align:center; }
-    .lbl-spec-val { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-
-    /* Baris 13, 14, 15: Produced By, Allergen, Halal */
-    .lbl-foot {
-      display:flex; justify-content:space-between; align-items:flex-end;
-      gap:2.5mm; margin-top:auto; padding-top:2mm;
-    }
-    .lbl-foot-text {
-      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-      font-size:9.8pt; font-weight:600; line-height:1.18; color:#181818;
-      flex:1; min-width:0;
-    }
-    .lbl-foot-title { font-weight:700; margin-bottom:0.3mm; }
-    .lbl-halal {
-      width:14.5mm; height:auto; object-fit:contain; flex:0 0 14.5mm;
-    }
-
-    /* Tab Hasil */
     .grid-result { display:grid; grid-template-columns: 1.1fr 420px; gap:18px; align-items:start; }
-    table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    th, td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
+    table.hist { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.hist th, table.hist td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
     tr.clickable:hover { background:#f0fdf4; cursor:pointer; }
     tr.selected { background:#dcfce7; }
+
+    .studio-scroll { max-height:78vh; overflow:auto; padding-right:4px; }
+    .hint { font-size:11px; color:#64748b; }
 
     @page { size:100mm 150mm; margin:0; }
     @media print {
       body { background:#fff; margin:0; padding:0; }
-      header, .no-print, .panel-form, .table-panel { display:none !important; }
-      .container, .grid-form, .grid-result, .panel, .preview-wrap {
+      header, .no-print, .panel-form, .table-panel, .studio-panel { display:none !important; }
+      .container, .grid-form, .grid-result, .grid-studio, .panel, .preview-wrap {
         margin:0 !important; padding:0 !important; border:none !important; box-shadow:none !important; display:block !important;
       }
-      .label-sheet {
-        border:none !important; box-shadow:none !important;
-        width:100mm; height:150mm; page-break-after:always;
-      }
+      .label-sheet { border:none !important; box-shadow:none !important; width:100mm; height:150mm; page-break-after:always; }
     }
-    @media (max-width: 960px) {
-      .grid-form, .grid-result { grid-template-columns:1fr; }
+    @media (max-width: 1020px) {
+      .grid-form, .grid-result, .grid-studio { grid-template-columns:1fr; }
+      .studio-scroll { max-height:none; }
     }
   </style>
 </head>
@@ -148,8 +92,9 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabFormBtn" onclick="switchTab('form')">1. Form Buat</button>
       <button class="tab-btn" id="tabResultBtn" onclick="switchTab('result')">2. Hasil & Label</button>
+      <button class="tab-btn" id="tabStudioBtn" onclick="switchTab('studio')">3. Studio Edit Layout</button>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span id="syncInfo" style="font-size:12px;color:#475569;">Belum sinkron</span>
       <button class="btn" onclick="loadAll(true)">Refresh Sheets</button>
     </div>
@@ -189,6 +134,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <button class="btn primary" onclick="saveAndOpenResult()">Simpan ke Sheets</button>
           <button class="btn" onclick="window.print()">Print 100x150</button>
+          <button class="btn" onclick="switchTab('studio')">Edit Layout</button>
         </div>
         <div class="status" id="formStatus"></div>
       </div>
@@ -200,12 +146,12 @@
 
     <section id="tabResult" class="grid-result" style="display:none;">
       <div class="panel table-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
           <strong>Riwayat Format Label Besar</strong>
           <input id="historyFilter" placeholder="Cari produk / lot..." style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
         </div>
         <div style="overflow:auto;max-height:72vh;">
-          <table>
+          <table class="hist">
             <thead>
               <tr>
                 <th>Waktu</th>
@@ -227,18 +173,233 @@
         <div id="resultLabelCanvas" class="label-sheet"></div>
       </div>
     </section>
+
+    <section id="tabStudio" class="grid-studio" style="display:none;">
+      <div class="panel studio-panel studio-scroll">
+        <div class="section-title">Kertas & Margin (mm)</div>
+        <div class="row2">
+          <div class="field"><label>Padding Atas (mm)</label><input type="number" step="0.5" data-cfg="padTop" /></div>
+          <div class="field"><label>Padding Bawah (mm)</label><input type="number" step="0.5" data-cfg="padBottom" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Padding Kiri (mm)</label><input type="number" step="0.5" data-cfg="padLeft" /></div>
+          <div class="field"><label>Padding Kanan (mm)</label><input type="number" step="0.5" data-cfg="padRight" /></div>
+        </div>
+
+        <div class="section-title">Font & Ukuran</div>
+        <div class="field">
+          <label>Font Brand & Nama Produk</label>
+          <select data-cfg="headingFont">
+            <option value='"Cormorant Garamond", Georgia, "Times New Roman", serif'>Cormorant Garamond (Serif)</option>
+            <option value='"VT323", "Courier New", monospace'>VT323 (Monospace)</option>
+            <option value='"Inter", Arial, Helvetica, sans-serif'>Inter / Arial (Sans)</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Ukuran Brand (pt)</label><input type="number" step="1" data-cfg="brandSize" /></div>
+          <div class="field"><label>Ukuran Nama Produk (pt)</label><input type="number" step="0.5" data-cfg="nameSize" /></div>
+        </div>
+        <div class="field">
+          <label>Font Meta & Spesifikasi (7–12)</label>
+          <select data-cfg="bodyFont">
+            <option value='"VT323", "Courier New", monospace'>VT323 (Monospace)</option>
+            <option value='"Cormorant Garamond", Georgia, "Times New Roman", serif'>Cormorant Garamond (Serif)</option>
+            <option value='"Inter", Arial, Helvetica, sans-serif'>Inter / Arial (Sans)</option>
+          </select>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Meta (pt)</label><input type="number" step="0.5" data-cfg="metaSize" /></div>
+          <div class="field"><label>Specs (pt)</label><input type="number" step="0.5" data-cfg="specSize" /></div>
+          <div class="field"><label>Footer (pt)</label><input type="number" step="0.5" data-cfg="footSize" /></div>
+        </div>
+
+        <div class="section-title">Perataan Titik Dua (:)</div>
+        <div class="row2">
+          <div class="field"><label>Lebar Label Meta (mm)</label><input type="number" step="1" data-cfg="metaLabelW" /></div>
+          <div class="field"><label>Lebar Label Specs (mm)</label><input type="number" step="1" data-cfg="specLabelW" /></div>
+        </div>
+
+        <div class="section-title">Ukuran QR, Barcode & Gambar</div>
+        <div class="row3">
+          <div class="field"><label>QR Atas (mm)</label><input type="number" step="0.5" data-cfg="qrTopSize" /></div>
+          <div class="field"><label>QR Bawah (mm)</label><input type="number" step="0.5" data-cfg="qrBotSize" /></div>
+          <div class="field"><label>Halal (mm)</label><input type="number" step="0.5" data-cfg="halalSize" /></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Barcode T (mm)</label><input type="number" step="1" data-cfg="barcodeH" /></div>
+          <div class="field"><label>Batang (px)</label><input type="number" step="0.1" data-cfg="barcodeW" /></div>
+          <div class="field"><label>Font BC (px)</label><input type="number" step="1" data-cfg="barcodeFont" /></div>
+        </div>
+
+        <div class="section-title">Geser Posisi Blok (X / Y mm)</div>
+        <div class="row2">
+          <div class="field"><label>Top X (mm)</label><input type="number" step="0.5" data-cfg="topX" /></div>
+          <div class="field"><label>Top Y (mm)</label><input type="number" step="0.5" data-cfg="topY" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Barcode X (mm)</label><input type="number" step="0.5" data-cfg="bcX" /></div>
+          <div class="field"><label>Barcode Y (mm)</label><input type="number" step="0.5" data-cfg="bcY" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Mid QR+Meta X (mm)</label><input type="number" step="0.5" data-cfg="midX" /></div>
+          <div class="field"><label>Mid QR+Meta Y (mm)</label><input type="number" step="0.5" data-cfg="midY" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Specs X (mm)</label><input type="number" step="0.5" data-cfg="specX" /></div>
+          <div class="field"><label>Specs Y (mm)</label><input type="number" step="0.5" data-cfg="specY" /></div>
+        </div>
+
+        <div class="section-title">Sisip Gambar (Logo Halal & Gambar Tambahan)</div>
+        <div class="field">
+          <label>Upload Logo Halal (PNG/JPG)</label>
+          <input type="file" accept="image/*" onchange="handleImageUpload(event, 'halalDataUrl')" />
+          <div class="hint">Atau URL/path:</div>
+          <input data-cfg="halalUrl" placeholder="./assets/halal-indonesia.png" />
+        </div>
+        <div class="field">
+          <label>Upload Gambar Tambahan (opsional)</label>
+          <input type="file" accept="image/*" onchange="handleImageUpload(event, 'extraDataUrl')" />
+          <div class="row2" style="margin-top:6px;">
+            <input type="number" step="0.5" data-cfg="extraSize" placeholder="Ukuran (mm)" />
+            <select data-cfg="extraPos">
+              <option value="none">Sembunyikan</option>
+              <option value="foot">Di sebelah Halal (Footer)</option>
+              <option value="top">Di kanan Header</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn primary" onclick="saveConfigToStorage(true)">Simpan Layout</button>
+          <button class="btn" onclick="resetConfig()">Reset Default</button>
+          <button class="btn" onclick="exportConfig()">Export JSON</button>
+          <label class="btn" style="cursor:pointer;">Import JSON <input type="file" accept=".json" style="display:none;" onchange="importConfig(event)" /></label>
+          <button class="btn danger" onclick="clearUploadedImages()">Hapus Gambar Upload</button>
+        </div>
+        <div class="status" id="studioStatus"></div>
+      </div>
+
+      <div class="preview-wrap">
+        <div style="display:flex;gap:8px;" class="no-print">
+          <button class="btn primary" onclick="window.print()">Print 100x150</button>
+        </div>
+        <div id="studioLabelCanvas" class="label-sheet"></div>
+      </div>
+    </section>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxB9cPrXdA2SpxIM85kSfLehHsSRva0iMf6PQh5aHPVbAnzUvx-yfPw_7RMepmmu0Qi/exec";
-    let state = { products: [], filtered: [], format: {}, history: [], selectedHistoryIdx: 0 };
+    const CFG_KEY = "postek_label_studio_cfg_v1";
+    const DEFAULT_CFG = {
+      padTop: 5.5, padBottom: 4.8, padLeft: 5.5, padRight: 5.5,
+      headingFont: '"Cormorant Garamond", Georgia, "Times New Roman", serif',
+      brandSize: 32, nameSize: 14.2,
+      bodyFont: '"VT323", "Courier New", monospace',
+      metaSize: 12.6, specSize: 12.8, footSize: 9.8,
+      metaLabelW: 23, specLabelW: 36,
+      qrTopSize: 19, qrBotSize: 22.5, halalSize: 14.5,
+      barcodeH: 78, barcodeW: 2.5, barcodeFont: 18,
+      topX: 0, topY: 0, bcX: 0, bcY: 0, midX: 0, midY: 0, specX: 0, specY: 0,
+      halalUrl: "./assets/halal-indonesia.png",
+      halalDataUrl: "",
+      extraDataUrl: "",
+      extraSize: 12,
+      extraPos: "none"
+    };
+
+    let state = {
+      products: [], filtered: [], format: {}, history: [], selectedHistoryIdx: 0,
+      cfg: loadConfig()
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(CFG_KEY);
+        return raw ? { ...DEFAULT_CFG, ...JSON.parse(raw) } : { ...DEFAULT_CFG };
+      } catch (_) {
+        return { ...DEFAULT_CFG };
+      }
+    }
+
+    function saveConfigToStorage(showMsg = false) {
+      localStorage.setItem(CFG_KEY, JSON.stringify(state.cfg));
+      if (showMsg) document.getElementById("studioStatus").textContent = "Layout tersimpan di browser.";
+    }
+
+    function resetConfig() {
+      state.cfg = { ...DEFAULT_CFG };
+      localStorage.removeItem(CFG_KEY);
+      syncStudioInputs();
+      renderActiveLabel();
+      document.getElementById("studioStatus").textContent = "Layout direset ke default.";
+    }
+
+    function exportConfig() {
+      const blob = new Blob([JSON.stringify(state.cfg, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "postek-label-layout.json";
+      a.click();
+    }
+
+    function importConfig(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state.cfg = { ...DEFAULT_CFG, ...JSON.parse(r.result) };
+          saveConfigToStorage(true);
+          syncStudioInputs();
+          renderActiveLabel();
+        } catch (_) {
+          document.getElementById("studioStatus").textContent = "File JSON tidak valid.";
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function handleImageUpload(e, key) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.cfg[key] = r.result;
+        saveConfigToStorage(true);
+        renderActiveLabel();
+      };
+      r.readAsDataURL(file);
+    }
+
+    function clearUploadedImages() {
+      state.cfg.halalDataUrl = "";
+      state.cfg.extraDataUrl = "";
+      saveConfigToStorage(true);
+      renderActiveLabel();
+    }
+
+    function syncStudioInputs() {
+      document.querySelectorAll("[data-cfg]").forEach(el => {
+        const k = el.getAttribute("data-cfg");
+        if (k in state.cfg) el.value = state.cfg[k];
+      });
+    }
 
     function switchTab(tab) {
       document.getElementById("tabForm").style.display = tab === "form" ? "grid" : "none";
       document.getElementById("tabResult").style.display = tab === "result" ? "grid" : "none";
+      document.getElementById("tabStudio").style.display = tab === "studio" ? "grid" : "none";
       document.getElementById("tabFormBtn").classList.toggle("active", tab === "form");
       document.getElementById("tabResultBtn").classList.toggle("active", tab === "result");
-      if (tab === "result") renderHistoryAndSelected();
+      document.getElementById("tabStudioBtn").classList.toggle("active", tab === "studio");
+      if (tab === "studio") syncStudioInputs();
+      renderActiveLabel();
+    }
+
+    function renderActiveLabel() {
+      if (document.getElementById("tabResult").style.display !== "none") renderHistoryAndSelected();
+      else if (document.getElementById("tabStudio").style.display !== "none") renderLabelInto("studioLabelCanvas", buildLabelDataFromForm(), "stuLbl");
       else renderFormLabel();
     }
 
@@ -279,15 +440,13 @@
       if (p && !document.getElementById("containedInput").value) {
         document.getElementById("containedInput").value = p.unit || "";
       }
-      renderFormLabel();
+      renderActiveLabel();
     }
 
     function stripPrefix(val, prefix) {
       let s = String(val || "").trim();
       const re = new RegExp("^(?:" + prefix + "\s*:\s*)+", "i");
-      while (re.test(s)) {
-        s = s.replace(re, "").trim();
-      }
+      while (re.test(s)) s = s.replace(re, "").trim();
       return s;
     }
 
@@ -317,7 +476,7 @@
         brand_text: state.format.brand_text || "Green Rebel",
         produced_by: state.format.produced_by || "PT. Organik Adil Sejahtera\nTaman Tekno 2 Blok H9 No 03, Tangerang Selatan, Banten - 15314",
         allergen_text: state.format.allergen_text || "Manufactured at a facility that processes Wheat, Soy, Peanut, Tree nuts, and Sesame",
-        halal_logo_url: state.format.halal_logo_url || "./assets/halal-indonesia.png"
+        halal_logo_url: state.cfg.halalDataUrl || state.cfg.halalUrl || state.format.halal_logo_url || "./assets/halal-indonesia.png"
       };
     }
 
@@ -328,65 +487,78 @@
     }
 
     function renderLabelInto(containerId, d, prefixId) {
+      const c = state.cfg;
       const el = document.getElementById(containerId);
       const hasPayload = Boolean(d.qr_payload);
       const bbVal = stripPrefix(d.best_before, "Best Before");
       const lotVal = stripPrefix(d.lot, "Lot");
       const prodLines = splitProducedBy(d.produced_by);
+      const halalSrc = c.halalDataUrl || c.halalUrl || d.halal_logo_url || "./assets/halal-indonesia.png";
+      const extraImgHtml = (c.extraDataUrl && c.extraPos === "foot")
+        ? `<img class="lbl-extra-img" src="${esc(c.extraDataUrl)}" style="width:${c.extraSize}mm;height:auto;" alt="Extra" />`
+        : "";
+      const topExtraHtml = (c.extraDataUrl && c.extraPos === "top")
+        ? `<img class="lbl-extra-img" src="${esc(c.extraDataUrl)}" style="width:${c.extraSize}mm;height:auto;margin-left:auto;" alt="Extra" />`
+        : "";
+
+      el.style.padding = `${c.padTop}mm ${c.padRight}mm ${c.padBottom}mm ${c.padLeft}mm`;
+      el.style.fontFamily = c.bodyFont;
 
       el.innerHTML = `
         <div>
-          <div class="lbl-top">
-            <div id="${prefixId}_qrWeb" class="lbl-qr-web"></div>
-            <div class="lbl-brand">${esc(d.brand_text || "Green Rebel")}</div>
+          <div class="lbl-top" style="gap:4mm;transform:translate(${c.topX}mm,${c.topY}mm);">
+            <div id="${prefixId}_qrWeb" class="lbl-qr-web" style="width:${c.qrTopSize}mm;height:${c.qrTopSize}mm;flex:0 0 ${c.qrTopSize}mm;"></div>
+            <div class="lbl-brand" style="font-family:${c.headingFont};font-size:${c.brandSize}pt;font-weight:700;">${esc(d.brand_text || "Green Rebel")}</div>
+            ${topExtraHtml}
           </div>
-          <div class="lbl-name">${esc(d.nama_barang)}</div>
-          <div class="lbl-barcode"><svg id="${prefixId}_barcode"></svg></div>
-          <div class="lbl-mid">
-            <div id="${prefixId}_qrPayload" class="lbl-qr-pay" style="visibility:${hasPayload ? "visible" : "hidden"};"></div>
-            <table class="lbl-meta-table">
+          <div class="lbl-name" style="font-family:${c.headingFont};font-size:${c.nameSize}pt;font-weight:600;margin-top:2mm;transform:translate(${c.topX}mm,${c.topY}mm);">${esc(d.nama_barang)}</div>
+          <div class="lbl-barcode" style="margin:3.5mm 0 2.5mm 0;transform:translate(${c.bcX}mm,${c.bcY}mm);"><svg id="${prefixId}_barcode"></svg></div>
+          <div class="lbl-mid" style="gap:4mm;margin:1.5mm 0 3mm 0;transform:translate(${c.midX}mm,${c.midY}mm);">
+            <div id="${prefixId}_qrPayload" class="lbl-qr-pay" style="width:${c.qrBotSize}mm;height:${c.qrBotSize}mm;flex:0 0 ${c.qrBotSize}mm;visibility:${hasPayload ? "visible" : "hidden"};"></div>
+            <table class="lbl-meta-table" style="font-family:${c.bodyFont};font-size:${c.metaSize}pt;">
               <tr>
-                <td class="lbl-meta-label">Best Before</td>
-                <td class="lbl-meta-colon">:</td>
-                <td class="lbl-meta-val">${esc(bbVal)}</td>
+                <td style="width:${c.metaLabelW}mm;">Best Before</td>
+                <td style="width:3.5mm;text-align:center;">:</td>
+                <td>${esc(bbVal)}</td>
               </tr>
               <tr>
-                <td class="lbl-meta-label">Lot</td>
-                <td class="lbl-meta-colon">:</td>
-                <td class="lbl-meta-val">${esc(lotVal)}</td>
+                <td style="width:${c.metaLabelW}mm;">Lot</td>
+                <td style="width:3.5mm;text-align:center;">:</td>
+                <td>${esc(lotVal)}</td>
               </tr>
             </table>
           </div>
-          <table class="lbl-specs-table">
+          <table class="lbl-specs-table" style="font-family:${c.bodyFont};font-size:${c.specSize}pt;transform:translate(${c.specX}mm,${c.specY}mm);">
             <tr>
-              <td class="lbl-spec-label">Nett Weight (gr)</td>
-              <td class="lbl-spec-colon">:</td>
-              <td class="lbl-spec-val">${esc(d.nett_weight)}</td>
+              <td style="width:${c.specLabelW}mm;">Nett Weight (gr)</td>
+              <td style="width:4mm;text-align:center;">:</td>
+              <td>${esc(d.nett_weight)}</td>
             </tr>
             <tr>
-              <td class="lbl-spec-label">Gross Weight (gr)</td>
-              <td class="lbl-spec-colon">:</td>
-              <td class="lbl-spec-val">${esc(d.gross_weight)}</td>
+              <td style="width:${c.specLabelW}mm;">Gross Weight (gr)</td>
+              <td style="width:4mm;text-align:center;">:</td>
+              <td>${esc(d.gross_weight)}</td>
             </tr>
             <tr>
-              <td class="lbl-spec-label">Contained</td>
-              <td class="lbl-spec-colon">:</td>
-              <td class="lbl-spec-val">${esc(d.contained)}</td>
+              <td style="width:${c.specLabelW}mm;">Contained</td>
+              <td style="width:4mm;text-align:center;">:</td>
+              <td>${esc(d.contained)}</td>
             </tr>
             <tr>
-              <td class="lbl-spec-label">Storage</td>
-              <td class="lbl-spec-colon">:</td>
-              <td class="lbl-spec-val">${esc(d.storage)}</td>
+              <td style="width:${c.specLabelW}mm;">Storage</td>
+              <td style="width:4mm;text-align:center;">:</td>
+              <td>${esc(d.storage)}</td>
             </tr>
           </table>
         </div>
-        <div class="lbl-foot">
-          <div class="lbl-foot-text">
-            <div class="lbl-foot-title">Produced By</div>
+        <div class="lbl-foot" style="padding-top:2mm;">
+          <div class="lbl-foot-text" style="font-family:${c.headingFont};font-size:${c.footSize}pt;font-weight:600;line-height:1.18;">
+            <div style="font-weight:700;">Produced By</div>
             <div>${prodLines}</div>
             <div>${nl2br(d.allergen_text)}</div>
           </div>
-          <img class="lbl-halal" src="${esc(d.halal_logo_url)}" alt="Halal" onerror="this.style.display='none'" />
+          ${extraImgHtml}
+          <img class="lbl-halal" src="${esc(halalSrc)}" style="width:${c.halalSize}mm;height:auto;" alt="Halal" onerror="this.style.display='none'" />
         </div>
       `;
 
@@ -399,11 +571,11 @@
       if (d.gtin) {
         JsBarcode(`#${prefixId}_barcode`, String(d.gtin), {
           format: "CODE128",
-          width: 2.5,
-          height: 78,
+          width: Number(c.barcodeW) || 2.5,
+          height: Number(c.barcodeH) || 78,
           displayValue: true,
           font: "monospace",
-          fontSize: 18,
+          fontSize: Number(c.barcodeFont) || 18,
           margin: 0,
           textMargin: 2
         });
@@ -428,6 +600,11 @@
         document.getElementById("formStatus").textContent = "Pilih produk yang memiliki GTIN terlebih dahulu.";
         return;
       }
+      payload.layout_config = JSON.stringify({
+        headingFont: state.cfg.headingFont, bodyFont: state.cfg.bodyFont,
+        brandSize: state.cfg.brandSize, nameSize: state.cfg.nameSize,
+        metaSize: state.cfg.metaSize, specSize: state.cfg.specSize, footSize: state.cfg.footSize
+      });
       document.getElementById("formStatus").textContent = "Menyimpan ke Format Label Besar...";
       try {
         const res = await fetch(API_URL, {
@@ -469,7 +646,7 @@
       if (chosen) {
         renderLabelInto("resultLabelCanvas", {
           ...chosen,
-          halal_logo_url: state.format.halal_logo_url || "./assets/halal-indonesia.png"
+          halal_logo_url: state.cfg.halalDataUrl || state.cfg.halalUrl || state.format.halal_logo_url || "./assets/halal-indonesia.png"
         }, "resLbl");
       } else {
         document.getElementById("resultLabelCanvas").innerHTML = "<div style='padding:12px;color:#64748b;'>Belum ada data tersimpan.</div>";
@@ -487,11 +664,22 @@
     function nl2br(s) { return esc(s).replace(/\n/g, "<br>"); }
 
     ["filterInput", "bestBeforeInput", "lotInput", "grossInput", "containedInput"].forEach(id => {
-      document.getElementById(id).addEventListener("input", id === "filterInput" ? applyProductFilter : renderFormLabel);
+      document.getElementById(id).addEventListener("input", id === "filterInput" ? applyProductFilter : renderActiveLabel);
     });
     document.getElementById("productSelect").addEventListener("change", onProductChange);
     document.getElementById("historyFilter").addEventListener("input", () => { state.selectedHistoryIdx = 0; renderHistoryAndSelected(); });
 
+    document.querySelectorAll("[data-cfg]").forEach(el => {
+      el.addEventListener("input", () => {
+        const k = el.getAttribute("data-cfg");
+        const isNum = el.type === "number";
+        state.cfg[k] = isNum ? (parseFloat(el.value) || 0) : el.value;
+        saveConfigToStorage(false);
+        renderActiveLabel();
+      });
+    });
+
+    syncStudioInputs();
     loadAll();
   </script>
 </body>
